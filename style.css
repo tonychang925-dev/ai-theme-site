@@ -268,13 +268,14 @@ em {
 .steps strong { color: #fff; }
 
 /* CTA 面板 */
+#join { padding-top: 44px; padding-bottom: 60px; }
 .cta-panel {
   background:
     radial-gradient(600px 220px at 50% -40%, rgba(1, 224, 175, 0.22), transparent 70%),
     #0e1a16;
   border: 1px solid rgba(1, 224, 175, 0.35);
   border-radius: 24px;
-  padding: 56px 40px;
+  padding: 44px 40px;
   text-align: center;
 }
 .cta-panel h2 { margin-bottom: 12px; }

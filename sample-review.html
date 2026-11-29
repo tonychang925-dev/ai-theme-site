@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>复盘看板 UI 设计</title>
+<style>
+  :root{
+    --bg:#E9E4DA;
+    --paper:#FFFCF6;
+    --paper-2:#F5F0E6;
+    --ink:#171B20;
+    --ink-2:#3E454E;
+    --muted:#68707A;
+    --line:#E2DACA;
+    --line-strong:#CFC5AE;
+    --red:#C0392B;
+    --red-soft:#F9E8E4;
+    --green:#0E7A6B;
+    --green-soft:#E2F1ED;
+    --gold:#9A6B14;
+    --gold-soft:#F7ECD2;
+    --hero-bg:#14181D;
+    --hero-ink:#F4F0E6;
+    --hero-muted:#9AA3AD;
+    --hero-line:rgba(244,240,230,.14);
+    --shadow:0 18px 50px rgba(23,27,32,.14), 0 2px 10px rgba(23,27,32,.08);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#080A0C;
+      --paper:#15181D;
+      --paper-2:#1C2026;
+      --ink:#F2EEE3;
+      --ink-2:#D6D9DE;
+      --muted:#9AA3AD;
+      --line:#262B33;
+      --line-strong:#3A414C;
+      --red:#E86A5B;
+      --red-soft:rgba(232,106,91,.14);
+      --green:#3EC9B6;
+      --green-soft:rgba(62,201,182,.12);
+      --gold:#E3B34E;
+      --gold-soft:rgba(227,179,78,.13);
+      --hero-bg:#0E1115;
+      --hero-ink:#F4F0E6;
+      --hero-muted:#9AA3AD;
+      --hero-line:rgba(244,240,230,.13);
+      --shadow:0 18px 50px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button{min-height:40px}
+  .deck{
+    max-width:540px;
+    margin:0 auto;
+    padding:14px 12px 76px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+  @media (min-width:560px){
+    .deck{padding-top:22px}
+  }
+
+  /* ---------- Poster base ---------- */
+  .poster{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    min-height:min(118vw, 92svh);
+  }
+  .poster-inner{
+    padding:26px 22px 24px;
+    display:flex;
+    flex-direction:column;
+    flex:1;
+  }
+  .p-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .p-kicker{
+    font-size:11px;
+    letter-spacing:.18em;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  .p-title{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:29px;
+    line-height:1.15;
+    font-weight:800;
+    letter-spacing:.01em;
+    margin:0;
+  }
+  .p-sub{font-size:13.5px;color:var(--muted);line-height:1.55;margin:8px 0 0}
+  .page-no{
+    flex:none;
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--muted);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 10px;
+    background:var(--paper-2);
+    line-height:1;
+  }
+  .foot-note{
+    margin-top:auto;
+    padding-top:16px;
+    border-top:1px dashed var(--line-strong);
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+
+  /* ---------- Poster 1 : Hero ---------- */
+  .hero{
+    background:var(--hero-bg);
+    color:var(--hero-ink);
+    border-color:#232830;
+  }
+  .hero .poster-inner{padding-top:24px}
+  .hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--hero-line);
+  }
+  .brand{
+    font-size:11px;letter-spacing:.22em;font-weight:800;color:var(--hero-ink);
+  }
+  .brand span{color:#E3B34E}
+  .hero-date{text-align:right}
+  .hero-date .d1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:22px;font-weight:800;line-height:1}
+  .hero-date .d2{font-size:12px;color:var(--hero-muted);margin-top:5px;letter-spacing:.06em}
+  .hero-title{
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:34px;line-height:1.2;font-weight:800;margin:20px 0 4px;letter-spacing:.01em;
+  }
+  .hero-title em{font-style:normal;color:#E3B34E}
+  .hero-lede{font-size:14px;line-height:1.65;color:#C9CED4;margin:6px 0 0;max-width:34em}
+
+  .ext-block{
+    margin-top:22px;
+    border:1px solid var(--hero-line);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    background:rgba(255,255,255,.03);
+  }
+  .ext-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+  .ext-label{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--hero-muted)}
+  .ext-num{
+    font-family:ui-monospace,"SF Mono",Menlo,monospace;
+    font-size:88px;line-height:.95;font-weight:800;letter-spacing:-.04em;color:#fff;margin-top:6px;
+  }
+  .ext-num small{font-size:34px;font-weight:700;color:#8B949E;letter-spacing:0}
+  .badge-weak{
+    flex:none;
+    background:#B42318;color:#fff;
+    font-size:13px;font-weight:800;letter-spacing:.04em;
+    padding:9px 12px;border-radius:999px;line-height:1;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(180,35,24,.35);
+  }
+  .criteria{margin-top:16px}
+  .criteria-head{display:flex;justify-content:space-between;font-size:12.5px;color:var(--hero-muted)}
+  .criteria-head strong{color:var(--hero-ink);font-size:13px}
+  .dots{display:flex;gap:6px;margin-top:9px}
+  .dots i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
+  .dots i.on{background:#E3B34E}
+  .ext-note{font-size:12px;color:var(--hero-muted);line-height:1.6;margin:10px 0 0}
+
+  .hero-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;
+  }
+  .hero-stat{
+    border:1px solid var(--hero-line);border-radius:14px;padding:14px 14px 12px;background:rgba(255,255,255,.02);
+  }
+  .hero-stat .k{font-size:11.5px;letter-spacing:.1em;color:var(--hero-muted);font-weight:700}
+  .hero-stat .v{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:23px;font-weight:800;margin-top:6px;line-height:1;color:#fff}
+  .hero-stat .v .chg{font-size:15px}
+  .down{color:#3EC9B6 !important}
+  .up{color:#FF7A6B !important}
+  .hero-stat .s{font-size:12px;color:var(--hero-muted);margin-top:5px;line-height:1.45}
+  .breadth{margin-top:12px;border:1px solid var(--hero-line);border-radius:14px;padding:14px;background:rgba(255,255,255,.02)}
+  .breadth-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .breadth-head .k{font-size:11.5px;letter-spacing:.1em;color:var(--hero-muted);font-weight:700}
+  .breadth-head .r{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;color:#fff}
+  .bar{height:12px;border-radius:99px;background:#2A313A;overflow:hidden;display:flex;margin-top:10px}
+  .bar i{display:block;height:100%;background:#E4573D}
+  .breadth-legend{display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px;color:#C9CED4}
+  .breadth-legend b{font-family:ui-monospace,Menlo,monospace}
+  .hero .foot-note{border-top-color:var(--hero-line);color:var(--hero-muted)}
+
+  /* ---------- Poster 2 : Breadth ---------- */
+  .big-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{
+    border:1px solid var(--line);border-radius:16px;padding:16px 15px;background:var(--paper);
+  }
+  .stat-card.feature{grid-column:1 / -1;background:var(--paper-2);border-color:var(--line-strong)}
+  .stat-card .k{font-size:12px;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+  .stat-card .v{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:36px;line-height:1.05;font-weight:800;margin-top:7px;letter-spacing:-.02em}
+  .stat-card .v small{font-size:16px;color:var(--muted);font-weight:700}
+  .stat-card .s{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:6px}
+  .ratio-visual{margin-top:14px}
+  .ratio-track{height:16px;border-radius:99px;background:var(--green-soft);overflow:hidden;border:1px solid var(--line)}
+  .ratio-track i{display:block;height:100%;width:20.39%;background:var(--red);border-radius:99px}
+  .ratio-labels{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+  .ratio-labels b{font-family:ui-monospace,Menlo,monospace}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .mini{
+    border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--paper);
+  }
+  .mini .k{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em}
+  .mini .v{font-family:ui-monospace,Menlo,monospace;font-size:27px;font-weight:800;margin-top:5px;line-height:1}
+  .mini .s{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .insight{
+    margin-top:12px;border-radius:14px;padding:15px 16px;
+    background:var(--gold-soft);border:1px solid var(--line);
+    font-size:13.5px;line-height:1.7;color:var(--ink-2);
+  }
+  .insight strong{color:var(--ink)}
+
+  /* ---------- Poster 3 : Themes ---------- */
+  .rank-list{display:flex;flex-direction:column;gap:0;margin-top:2px}
+  .rank-row{
+    display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;
+    padding:15px 0;border-bottom:1px solid var(--line);
+  }
+  .rank-row:last-child{border-bottom:none}
+  .rank-no{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:15px;
+    background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2);
+  }
+  .rank-row.first .rank-no{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){ .rank-row.first .rank-no{background:#F2EEE3;color:#15181D;border-color:#F2EEE3} }
+  .rank-main{min-width:0}
+  .rank-name{font-size:17px;font-weight:800;line-height:1.25;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .member-tag{font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);padding:3px 7px;border-radius:999px;line-height:1;background:var(--paper-2)}
+  .rank-bar{height:8px;border-radius:99px;background:var(--paper-2);border:1px solid var(--line);margin-top:8px;overflow:hidden}
+  .rank-bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+  .rank-row:nth-child(2) .rank-bar i,.rank-row:nth-child(3) .rank-bar i{opacity:.78}
+  .rank-row:nth-child(4) .rank-bar i,.rank-row:nth-child(5) .rank-bar i{opacity:.58}
+  .rank-val{text-align:right}
+  .rank-val .n{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;color:var(--red);line-height:1;white-space:nowrap}
+  .rank-val .u{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .method-box{
+    margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:var(--paper-2);
+    font-size:13px;line-height:1.7;color:var(--ink-2);
+  }
+  .method-box strong{color:var(--ink)}
+
+  /* ---------- Poster 4 : Cycle + Trend ---------- */
+  .cycle-list{display:flex;flex-direction:column;gap:10px}
+  .cycle-card{
+    border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--paper);
+    display:flex;gap:14px;align-items:flex-start;
+  }
+  .cycle-card.lead{border-color:var(--line-strong);background:var(--paper-2)}
+  .cycle-icon{
+    flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+    background:var(--paper-2);border:1px solid var(--line);
+  }
+  .cycle-card.lead .cycle-icon{background:var(--ink);border-color:var(--ink)}
+  .cycle-body{flex:1;min-width:0}
+  .cycle-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cycle-name{font-size:18px;font-weight:800;line-height:1.2}
+  .stage-pill{
+    flex:none;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:6px 9px;border-radius:999px;line-height:1;white-space:nowrap;
+    background:var(--green-soft);color:var(--green);border:1px solid var(--line);
+  }
+  .stage-pill.amber{background:var(--gold-soft);color:var(--gold)}
+  .stage-pill.rose{background:var(--red-soft);color:var(--red)}
+  .cycle-desc{font-size:14px;font-weight:700;color:var(--ink);margin-top:7px;line-height:1.45}
+  .cycle-sub{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:3px}
+  .trend-box{
+    margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:16px 14px 10px;background:var(--paper);
+  }
+  .trend-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 4px}
+  .trend-head .k{font-size:12px;letter-spacing:.1em;font-weight:700;color:var(--muted)}
+  .trend-head .v{font-size:12px;color:var(--muted)}
+  .trend-svg{width:100%;height:auto;display:block;margin-top:6px}
+  .trend-values{display:flex;justify-content:space-between;padding:2px 2px 6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:var(--ink-2)}
+  .checklist{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .check-item{
+    display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;color:var(--ink-2);
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--paper-2);
+  }
+  .check-item b{color:var(--ink)}
+  .check-dot{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+  @media (prefers-color-scheme: dark){ .check-dot{background:#F2EEE3;color:#15181D} }
+
+  /* ---------- Sample entry + Full report ---------- */
+  .hero-report-link{
+    margin-top:12px;width:100%;border:1px solid #E3B34E;background:#E3B34E;color:#14181D;
+    border-radius:12px;padding:13px 14px;font-size:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  }
+  .hero-report-link span:last-child{font-size:18px;line-height:1}
+  .hero-report-link:active{transform:translateY(1px)}
+  .sample-entry{
+    background:var(--ink);color:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:24px 22px;overflow:hidden;
+  }
+  @media (prefers-color-scheme: dark){ .sample-entry{background:#F2EEE3;color:#15181D} }
+  .sample-entry .k{font-size:11px;letter-spacing:.18em;font-weight:800;opacity:.65;margin:0 0 8px}
+  .sample-entry h2{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:26px;line-height:1.25;margin:0;font-weight:800}
+  .sample-entry p{font-size:13.5px;line-height:1.7;opacity:.82;margin:10px 0 0}
+  .sample-entry ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+  .sample-entry li{font-size:12px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:6px 9px;opacity:.85;line-height:1}
+  .sample-entry button{
+    margin-top:18px;width:100%;border:none;border-radius:12px;padding:14px;
+    background:var(--red);color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .report-wrap{max-width:720px;margin:0 auto;padding:14px 12px 84px}
+  @media (min-width:560px){ .report-wrap{padding-top:22px} }
+  .report-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .back-btn{
+    border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);
+    border-radius:999px;padding:9px 14px;font-size:13.5px;font-weight:800;cursor:pointer;
+  }
+  .report-tag{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--gold);border:1px solid var(--line-strong);background:var(--gold-soft);border-radius:999px;padding:7px 10px;line-height:1}
+  .report-paper{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .report-hero{background:var(--hero-bg);color:var(--hero-ink);padding:26px 22px 22px}
+  .report-hero .brand{margin-bottom:14px}
+  .report-hero h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:30px;line-height:1.25;margin:0;font-weight:800}
+  .report-hero h1 em{font-style:normal;color:#E3B34E}
+  .report-hero .lede{font-size:14px;line-height:1.7;color:#C9CED4;margin:10px 0 0}
+  .report-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .report-meta span{font-size:12px;border:1px solid var(--hero-line);border-radius:999px;padding:6px 9px;color:#C9CED4;line-height:1}
+  .sample-note{margin:16px 18px 0;border:1px dashed var(--line-strong);border-radius:12px;padding:12px 13px;background:var(--paper-2);font-size:12.5px;line-height:1.65;color:var(--ink-2)}
+  .sample-note strong{color:var(--ink)}
+  .toc{margin:16px 18px 0;border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--paper)}
+  .toc .k{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--muted);margin:0 0 10px}
+  .toc ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+  .toc ol b{color:var(--ink)}
+  .r-section{padding:22px 22px 6px}
+  .r-section + .r-section{border-top:1px solid var(--line);margin-top:16px}
+  .r-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .r-no{flex:none;width:32px;height:32px;border-radius:9px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:800}
+  @media (prefers-color-scheme: dark){ .r-no{background:#F2EEE3;color:#15181D} }
+  .r-head h2{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:21px;line-height:1.3;margin:0;font-weight:800}
+  .r-head p{font-size:12.5px;color:var(--muted);line-height:1.55;margin:4px 0 0}
+  .r-body{font-size:14px;line-height:1.75;color:var(--ink-2)}
+  .r-body strong{color:var(--ink)}
+  .r-body p{margin:0 0 10px}
+  .verdict{border-radius:14px;background:var(--gold-soft);border:1px solid var(--line);padding:15px 16px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+  .verdict strong{color:var(--ink)}
+  .kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+  .kv{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--paper-2)}
+  .kv .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .kv .v{font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:800;margin-top:5px;line-height:1.15;color:var(--ink)}
+  .kv .s{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px}
+  .flow-list{display:flex;flex-direction:column}
+  .flow-row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .flow-row:last-child{border-bottom:none}
+  .flow-row .no{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--muted);font-size:13px}
+  .flow-row .name{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.35}
+  .flow-row .desc{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:2px}
+  .flow-row .amt{font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--red);font-size:16px;white-space:nowrap;text-align:right}
+  .flow-row .amt small{display:block;font-family:inherit;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .detail-card{border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:10px;background:var(--paper)}
+  .detail-card h3{font-size:16px;margin:0;line-height:1.35;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .detail-card p{font-size:13.5px;line-height:1.7;color:var(--ink-2);margin:8px 0 0}
+  .verify-list{display:flex;flex-direction:column;gap:9px;margin:4px 0 10px}
+  .verify-item{display:flex;gap:11px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--paper-2);font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+  .verify-item b{color:var(--ink)}
+  .verify-q{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px;background:var(--paper)}
+  /* ----- Report illustrations (dark panels, unified with hero) ----- */
+  .fig{margin:14px 0 12px;border-radius:16px;background:#14181D;color:#F4F0E6;padding:18px 16px 14px;border:1px solid #232830;overflow:hidden}
+  .fig .fig-k{font-size:11px;letter-spacing:.16em;font-weight:800;color:#9AA3AD;margin:0}
+  .fig .fig-k b{color:#E3B34E;font-weight:800}
+  .fig h3{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:18px;line-height:1.35;margin:7px 0 0;font-weight:800;color:#F4F0E6}
+  .fig svg{width:100%;height:auto;display:block;margin-top:10px}
+  .fig-cap{font-size:12.5px;line-height:1.65;color:#C9CED4;margin:10px 0 2px}
+  .fig-cap strong{color:#fff}
+  .fig-cap .gold{color:#E3B34E;font-weight:800}
+  .ring-legend{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .ring-legend div{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:#C9CED4}
+  .ring-legend b{color:#fff}
+  .ring-dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:800;margin-top:1px;color:#14181D}
+  .dims{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+  .dim{border:1px solid rgba(244,240,230,.16);border-radius:10px;padding:9px 4px 8px;text-align:center;background:rgba(255,255,255,.03)}
+  .dim .n{font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:800;color:#E3B34E;letter-spacing:.06em}
+  .dim .t{font-size:13px;font-weight:800;color:#fff;margin-top:3px;line-height:1.25}
+  @media (max-width:480px){ .dims{grid-template-columns:repeat(3,1fr)} .dim .t{font-size:12.5px} }
+  .tactics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  @media (max-width:480px){ .tactics{grid-template-columns:1fr} }
+  .tactic{border-radius:12px;padding:14px 14px 12px;border:1px solid rgba(244,240,230,.16);background:rgba(255,255,255,.03)}
+  .tactic.gold{border-color:rgba(227,179,78,.55);background:rgba(227,179,78,.08)}
+  .tactic .tk{font-size:11px;letter-spacing:.14em;font-weight:800;color:#E3B34E}
+  .tactic h4{font-size:17px;margin:6px 0 0;color:#fff;line-height:1.3}
+  .tactic p{font-size:12.5px;line-height:1.65;color:#C9CED4;margin:7px 0 0}
+  .tactic p strong{color:#fff}
+  .fig-rule{margin-top:12px;border-top:1px dashed rgba(244,240,230,.22);padding-top:10px;font-size:12.5px;line-height:1.65;color:#C9CED4}
+  .fig-rule strong{color:#E3B34E}
+  .case-banner{border:1px dashed var(--line-strong);border-radius:12px;padding:12px 13px;background:var(--gold-soft);font-size:12.5px;line-height:1.65;color:var(--ink-2);margin-bottom:12px}
+  .case-banner strong{color:var(--ink)}
+  .case-list{display:flex;flex-direction:column;gap:10px}
+  .case-card{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:var(--paper)}
+  .case-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .case-id{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--ink);color:var(--paper);border-radius:999px;padding:5px 8px;line-height:1}
+  @media (prefers-color-scheme: dark){ .case-id{background:#F2EEE3;color:#15181D} }
+  .case-card h3{font-size:16px;margin:0;line-height:1.35;color:var(--ink)}
+  .case-date{font-size:12px;color:var(--muted);font-weight:700}
+  .case-lines{display:flex;flex-direction:column;gap:7px}
+  .case-line{display:flex;gap:9px;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+  .case-line b{flex:none;width:86px;color:var(--ink);font-weight:800}
+  @media (max-width:480px){ .case-line{flex-direction:column;gap:1px} .case-line b{width:auto} }
+  .case-counter{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--paper-2);font-size:13px;line-height:1.7;color:var(--ink-2)}
+  .case-counter strong{color:var(--ink)}
+  .report-foot{padding:18px 22px 22px;border-top:1px dashed var(--line-strong);margin-top:16px;font-size:12px;line-height:1.65;color:var(--muted)}
+  .report-actions{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+  .report-actions button{border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer}
+  .btn-primary{background:var(--ink);color:var(--paper);border:1px solid var(--ink)}
+  @media (prefers-color-scheme: dark){ .btn-primary{background:#F2EEE3;color:#15181D;border-color:#F2EEE3} }
+  @media (max-width:480px){
+    .report-hero{padding:23px 18px 20px}
+    .report-hero h1{font-size:27px}
+    .r-section{padding:20px 18px 4px}
+    .report-foot{padding:16px 18px 20px}
+    .kv-grid{grid-template-columns:1fr 1fr}
+    .kv .v{font-size:17px}
+  }
+
+  /* ---------- Fixed UI ---------- */
+  .disclaimer{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:9px 16px calc(9px + env(safe-area-inset-bottom));
+    text-align:center;font-size:11px;line-height:1.5;color:var(--muted);
+  }
+  .dots-nav{
+    position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:30;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .dots-nav button{
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:blur(8px);
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:800;color:var(--muted);
+    display:grid;place-items:center;cursor:pointer;padding:0;
+  }
+  .dots-nav button.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){ .dots-nav button.active{background:#F2EEE3;color:#15181D;border-color:#F2EEE3} }
+  .ext-num{white-space:nowrap}
+  @media (max-width:600px){
+    .dots-nav{display:none}
+  }
+  @media (max-width:480px){
+    .poster-inner{padding:23px 18px 21px}
+    .ext-num{font-size:66px}
+    .ext-num small{font-size:24px}
+    .badge-weak{font-size:12px;padding:8px 10px}
+    .hero-title{font-size:31px}
+    .p-title{font-size:27px}
+    .hero-stat .v{font-size:20px}
+    .hero-stat .v .chg{font-size:13px}
+    .stat-card .v{font-size:32px}
+  }
+  @media (max-width:380px){
+    .ext-num{font-size:58px}
+  }
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav class="dots-nav" aria-label="看板分页">
+  <button type="button" data-target="p1" class="active" aria-label="第 1 屏 总览">1</button>
+  <button type="button" data-target="p2" aria-label="第 2 屏 市场广度">2</button>
+  <button type="button" data-target="p3" aria-label="第 3 屏 活跃题材">3</button>
+  <button type="button" data-target="p4" aria-label="第 4 屏 周期与趋势">4</button>
+</nav>
+
+<main class="deck">
+
+  <!-- 01 / COVER -->
+  <section class="poster hero reveal" id="p1" aria-label="复盘总览">
+    <div class="poster-inner">
+      <div class="hero-top">
+        <div>
+          <div class="brand">AI THEME <span>·</span> 盘后复盘</div>
+          <div style="font-size:12px;color:var(--hero-muted);margin-top:6px;letter-spacing:.08em">DAILY REVIEW BOARD</div>
+        </div>
+        <div class="hero-date">
+          <div class="d1">11月16日</div>
+          <div class="d2">2026 · 星期一</div>
+        </div>
+      </div>
+
+      <h1 class="hero-title">弱市中，<br>看清<em>结构性强势</em></h1>
+      <p class="hero-lede">环境定性：弱市中的结构性强势 · 指数破位第 1 天。指数跌破支撑、个股普跌，资金抱团在少数方向——只记今天已经发生的。</p>
+
+      <div class="ext-block">
+        <div class="ext-row">
+          <div>
+            <div class="ext-label">EXT 环境指数</div>
+            <div class="ext-num">+2<small> 分</small></div>
+          </div>
+          <div class="badge-weak" style="background:#7A4A08;box-shadow:0 6px 18px rgba(122,74,8,.35)">弱市 · 结构性强势</div>
+        </div>
+        <div class="criteria">
+          <div class="criteria-head"><span>环境判据通过情况</span><strong>6 / 11 项</strong></div>
+          <div class="dots" aria-hidden="true">
+            <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <p class="ext-note">大盘势能 −2、情绪动能 +4，合成为 +2 —— 势能仍弱，动能略有回暖，环境只到中性偏弱。</p>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-stat">
+          <div class="k">上证指数 · 收盘</div>
+          <div class="v">3602.57 <span class="chg down">−0.87%</span></div>
+          <div class="s">收盘跌破 3605.39 支撑，指数破位第 1 天</div>
+        </div>
+        <div class="hero-stat">
+          <div class="k">上涨占比</div>
+          <div class="v">20.39<span style="font-size:15px;color:#8B949E">%</span></div>
+          <div class="s">约五分之四个股下跌，普跌未改</div>
+        </div>
+      </div>
+
+      <div class="breadth">
+        <div class="breadth-head"><span class="k">全市场涨跌家数</span><span class="r">1136 : 4344</span></div>
+        <div class="bar" role="img" aria-label="上涨 1136 家，下跌 4344 家，上涨比 20.39%"><i style="width:20.39%"></i></div>
+        <div class="breadth-legend"><span>▲ 上涨 <b>1136</b> 家</span><span>▼ 下跌 <b>4344</b> 家</span></div>
+      </div>
+
+      <button type="button" class="hero-report-link" data-open-report>
+        <span>打开完整复盘报告样张<br><small style="font-weight:600;opacity:.75;font-size:12px">10 个章节 · 含情绪周期、交易系统框架图与实战判断案例</small></span>
+        <span aria-hidden="true">→</span>
+      </button>
+
+      <div class="foot-note">
+        <span>数据来源：AI Theme 盘后复盘 · 2026-11-16</span>
+        <span>01 / 04 · 总览</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / BREADTH -->
+  <section class="poster reveal" id="p2" aria-label="市场广度与情绪">
+    <div class="poster-inner">
+      <div class="p-head">
+        <div>
+          <p class="p-kicker">Market Breadth</p>
+          <h2 class="p-title">广度：普跌，<br>亏钱效应集中</h2>
+          <p class="p-sub">2026年11月16日 · 全市场聚合统计</p>
+        </div>
+        <div class="page-no">02 / 04</div>
+      </div>
+
+      <div class="big-stats">
+        <div class="stat-card">
+          <div class="k">上涨家数</div>
+          <div class="v" style="color:var(--red)">1,136<small> 家</small></div>
+          <div class="s">红盘约两成</div>
+        </div>
+        <div class="stat-card">
+          <div class="k">下跌家数</div>
+          <div class="v" style="color:var(--green)">4,344<small> 家</small></div>
+          <div class="s">绿盘仍占绝对多数</div>
+        </div>
+        <div class="stat-card feature">
+          <div class="k">上涨比</div>
+          <div class="ratio-visual">
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <span style="font-family:ui-monospace,Menlo,monospace;font-size:42px;font-weight:800;line-height:1">20.39%</span>
+              <span style="font-size:13px;color:var(--muted)">上涨家数 ÷ 全部统计家数</span>
+            </div>
+            <div class="ratio-track" style="margin-top:12px"><i style="width:20.39%"></i></div>
+            <div class="ratio-labels"><span>上涨 <b>1136</b></span><span>下跌 <b>4344</b></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini">
+          <div class="k">涨停 / 跌停</div>
+          <div class="v">32 <small style="font-size:14px;color:var(--muted);font-weight:700">/ 60 家</small></div>
+          <div class="s">跌停多于涨停 · 东方财富池口径</div>
+        </div>
+        <div class="mini">
+          <div class="k">连板</div>
+          <div class="v">11 <small style="font-size:14px;color:var(--muted);font-weight:700">家</small></div>
+          <div class="s">最高 4 板，高度还在、梯队偏窄</div>
+        </div>
+        <div class="mini">
+          <div class="k">跌幅 ≥ 5%</div>
+          <div class="v" style="color:var(--green)">1,021 <small style="font-size:14px;color:var(--muted);font-weight:700">家</small></div>
+          <div class="s">大跌家数大幅放大，亏钱面扩散</div>
+        </div>
+        <div class="mini">
+          <div class="k">亏钱效应比</div>
+          <div class="v">31.91</div>
+          <div class="s">大跌家数 ÷ 涨停家数，数值越高亏钱体感越强</div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <strong>这一页怎么读：</strong>指数跌 0.87% 并跌破支撑，上涨比只有 20.39%、大跌 1,021 家、跌停多于涨停 —— 破位日先看广度，亏钱效应是真实体感。
+      </div>
+
+      <div class="foot-note">
+        <span>数据来源：AI Theme 盘后复盘 · 2026-11-16</span>
+        <span>聚合层统计</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / THEMES -->
+  <section class="poster reveal" id="p3" aria-label="活跃题材资金排行">
+    <div class="poster-inner">
+      <div class="p-head">
+        <div>
+          <p class="p-kicker">Active Themes</p>
+          <h2 class="p-title">钱去哪了：<br>题材资金排行</h2>
+          <p class="p-sub">按大单资金净流入排序 · 2026年11月16日已发生数据</p>
+        </div>
+        <div class="page-no">03 / 04</div>
+      </div>
+
+      <div class="rank-list" role="list">
+        <div class="rank-row first" role="listitem">
+          <div class="rank-no">1</div>
+          <div class="rank-main">
+            <div class="rank-name">防御性滞涨大蓝筹 <span class="member-tag">37 只成员</span></div>
+            <div class="rank-bar"><i style="width:100%"></i></div>
+          </div>
+          <div class="rank-val"><div class="n">+14.09</div><div class="u">亿元</div></div>
+        </div>
+        <div class="rank-row" role="listitem">
+          <div class="rank-no">2</div>
+          <div class="rank-main">
+            <div class="rank-name">算力网络主导者 <span class="member-tag">18 只成员</span></div>
+            <div class="rank-bar"><i style="width:62.9%"></i></div>
+          </div>
+          <div class="rank-val"><div class="n">+8.86</div><div class="u">亿元</div></div>
+        </div>
+        <div class="rank-row" role="listitem">
+          <div class="rank-no">3</div>
+          <div class="rank-main">
+            <div class="rank-name">交通运输 <span class="member-tag">99 只成员</span></div>
+            <div class="rank-bar"><i style="width:56.1%"></i></div>
+          </div>
+          <div class="rank-val"><div class="n">+7.91</div><div class="u">亿元</div></div>
+        </div>
+        <div class="rank-row" role="listitem">
+          <div class="rank-no">4</div>
+          <div class="rank-main">
+            <div class="rank-name">有线电视 <span class="member-tag">15 只成员</span></div>
+            <div class="rank-bar"><i style="width:49.6%"></i></div>
+          </div>
+          <div class="rank-val"><div class="n">+6.99</div><div class="u">亿元</div></div>
+        </div>
+        <div class="rank-row" role="listitem">
+          <div class="rank-no">5</div>
+          <div class="rank-main">
+            <div class="rank-name">电池 <span class="member-tag">23 只成员</span></div>
+            <div class="rank-bar"><i style="width:39.1%"></i></div>
+          </div>
+          <div class="rank-val"><div class="n">+5.51</div><div class="u">亿元</div></div>
+        </div>
+      </div>
+
+      <div class="method-box">
+        <strong>读法：</strong>破位日资金没有离场，而是向防御抱团：居首的是防御性滞涨大蓝筹，算力网络主导者次之 —— 先确认资金去向，再谈其他题材。
+      </div>
+
+      <div class="foot-note">
+        <span>数据来源：AI Theme 盘后复盘 · 2026-11-16</span>
+        <span>口径：大单资金净流入</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / CYCLE + TREND -->
+  <section class="poster reveal" id="p4" aria-label="题材周期与环境趋势">
+    <div class="poster-inner">
+      <div class="p-head">
+        <div>
+          <p class="p-kicker">Theme Cycle · EXT Trend</p>
+          <h2 class="p-title">周期定位<br>与环境趋势</h2>
+          <p class="p-sub">题材处在什么位置，比涨了多少更重要</p>
+        </div>
+        <div class="page-no">04 / 04</div>
+      </div>
+
+      <div class="cycle-list">
+        <article class="cycle-card lead">
+          <div class="cycle-icon" aria-hidden="true">◉</div>
+          <div class="cycle-body">
+            <div class="cycle-top"><span class="cycle-name">防御性滞涨大蓝筹</span><span class="stage-pill">资金抱团</span></div>
+            <div class="cycle-desc">资金抱团 · 避险主导</div>
+            <div class="cycle-sub">净流入 +14.09 亿居首、成员 37 只，破位日资金优先选择防御方向抱团。</div>
+          </div>
+        </article>
+        <article class="cycle-card">
+          <div class="cycle-icon" aria-hidden="true">◎</div>
+          <div class="cycle-body">
+            <div class="cycle-top"><span class="cycle-name">有线电视</span><span class="stage-pill amber">资金与涨停共振</span></div>
+            <div class="cycle-desc">资金与涨停共振</div>
+            <div class="cycle-sub">净流入 +6.99 亿居第 4、成员 15 只，资金流入与涨停表现同步出现。</div>
+          </div>
+        </article>
+        <article class="cycle-card">
+          <div class="cycle-icon" aria-hidden="true">⬢</div>
+          <div class="cycle-body">
+            <div class="cycle-top"><span class="cycle-name">电池</span><span class="stage-pill amber">事件驱动</span></div>
+            <div class="cycle-desc">事件驱动 · 权重承接</div>
+            <div class="cycle-sub">净流入 +5.51 亿居第 5、成员 23 只，承接以事件驱动与权重为主。</div>
+          </div>
+        </article>
+        <article class="cycle-card">
+          <div class="cycle-icon" aria-hidden="true">⬣</div>
+          <div class="cycle-body">
+            <div class="cycle-top"><span class="cycle-name">传媒影视</span><span class="stage-pill rose">高位分化</span></div>
+            <div class="cycle-desc">高位分化 · 锚成色受损</div>
+            <div class="cycle-sub">处于高位分化阶段，锚的成色受损，复盘重点是观察分化而非强度。</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="trend-box">
+        <div class="trend-head"><span class="k">EXT 多日序列</span><span class="v">近 5 个交易日 · 服务真实序列</span></div>
+        <svg class="trend-svg" viewBox="0 0 320 140" role="img" aria-label="EXT 序列：11月10日正22、11月11日正22、11月12日负16、11月13日负14、11月16日正2">
+          <line x1="8" y1="76.7" x2="312" y2="76.7" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="310" y="70" text-anchor="end" font-size="9" fill="var(--muted)">0</text>
+          <polyline points="20,18 90,18 160,119 230,114 300,71" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="20" cy="18" r="4.5" fill="var(--red)"/><circle cx="90" cy="18" r="4.5" fill="var(--red)"/>
+          <circle cx="160" cy="119" r="4.5" fill="var(--green)"/><circle cx="230" cy="114" r="4.5" fill="var(--green)"/>
+          <circle cx="300" cy="71" r="5.5" fill="var(--red)" stroke="var(--paper)" stroke-width="2"/>
+        </svg>
+        <div class="trend-values"><span>+22</span><span>+22</span><span>−16</span><span>−14</span><span>+2</span></div>
+        <div class="trend-values" style="font-family:inherit;font-size:11px;font-weight:600;color:var(--muted)"><span>11-10</span><span>11-11</span><span>11-12</span><span>11-13</span><span>11-16</span></div>
+      </div>
+
+      <div class="checklist">
+        <div class="check-item"><span class="check-dot">1</span><span><b>先环境，后题材：</b>EXT 定底色，弱势日先确认风险，再看资金抱团方向。</span></div>
+        <div class="check-item"><span class="check-dot">2</span><span><b>先广度，后指数：</b>上涨比与大跌家数，决定这一天真实的赚钱难度。</span></div>
+        <div class="check-item"><span class="check-dot">3</span><span><b>先主线，后个案：</b>资金排行确认主线，周期定位决定观察方式。</span></div>
+      </div>
+
+      <div class="foot-note">
+        <span>数据来源：AI Theme 盘后复盘 · 2026-11-16</span>
+        <span>仅展示已发生的聚合层历史数据</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAMPLE ENTRY -->
+  <section class="sample-entry reveal" aria-label="完整复盘报告样张入口">
+    <p class="k">Full Report · 样张</p>
+    <h2>四屏只是摘要，<br>完整报告在这里</h2>
+    <p>点开进入独立的报告页：同一天的数据，按正式报告的顺序完整展开——先给结论，再摆证据，最后留下次日要验证的问题。样张用来看结构与版式，不是一份新的当日报告。</p>
+    <ul>
+      <li>今日结论</li><li>环境与广度</li><li>资金排行</li><li>周期详解</li><li>梯队结构</li><li>验证清单</li>
+    </ul>
+    <button type="button" data-open-report>查看完整复盘报告样张 <span aria-hidden="true">→</span></button>
+  </section>
+
+</main>
+
+<!-- ============ FULL REPORT VIEW ============ -->
+<main class="report-wrap" id="reportView" hidden>
+  <div class="report-topbar">
+    <button type="button" class="back-btn" data-close-report>← 返回看板样张</button>
+    <span class="report-tag">报告样张 · 示例结构</span>
+  </div>
+
+  <article class="report-paper" aria-label="完整复盘报告样张">
+    <header class="report-hero">
+      <div class="brand">AI THEME <span>·</span> 盘后复盘报告</div>
+      <h1>弱市中的结构性强势：<br><em>破位第一天，钱去了防御</em></h1>
+      <p class="lede">指数跌破支撑、个股普跌的这一天，资金没有离场，而是抱团到少数方向。这份报告只记录已经发生的事实，并把判断拆成可以逐项核对的证据。</p>
+      <div class="report-meta">
+        <span>报告日期 · 2026年11月16日（星期一）</span>
+        <span>环境定性 · 弱市 · 结构性强势</span>
+        <span>EXT · +2 分</span>
+      </div>
+    </header>
+
+    <div class="sample-note"><strong>样张说明：</strong>本页是版式与结构样张，数字沿用看板同一天的聚合层数据（2026-11-16），用于展示一份完整复盘报告的章节与读法；它不是新的一日报告，也不含个股名单与任何买卖建议。</div>
+
+    <nav class="toc" aria-label="报告目录">
+      <p class="k">Contents · 本报告包含</p>
+      <ol>
+        <li><b>今日结论</b> —— 一页看懂这一天</li>
+        <li><b>环境与指数</b> —— EXT +2 是怎么合成的</li>
+        <li><b>市场广度与情绪</b> —— 普跌的真实体感</li>
+        <li><b>资金流向与题材排行</b> —— 钱实际去了哪</li>
+        <li><b>题材周期详解</b> —— 每个方向处在什么位置</li>
+        <li><b>连板与梯队结构</b> —— 高度还在，梯队偏窄</li>
+        <li><b>环境趋势</b> —— 五日 EXT 序列怎么读</li>
+        <li><b>次日验证清单</b> —— 只提问题，不给答案</li>
+        <li><b>附：交易系统框架</b> —— 四环 · 两大战法 · 十维度</li>
+        <li><b>实战判断案例</b> —— 历史判断与独立行情核验</li>
+      </ol>
+    </nav>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">01</span><div><h2>今日结论</h2><p>先给结论，后面每一节都是它的证据</p></div></div>
+      <div class="verdict"><strong>一句话：</strong>这是「指数破位第 1 天 + 广度普跌 + 资金防御抱团」的一天。环境只到中性偏弱（EXT +2，判据 6/11），赚钱难度来自广度而不是指数跌幅本身；当天最强的事实，是防御性滞涨大蓝筹以 +14.09 亿元净流入居首。</div>
+      <div class="r-body" style="margin-top:12px">
+        <p><strong>三个支撑结论的事实：</strong>上证收于 3602.57、跌 0.87% 并跌破 3605.39 支撑；上涨比仅 20.39%，跌幅 ≥5% 的个股达 1,021 家；资金排行前五全部为正流入，说明钱在换方向，而不是整体撤退。</p>
+      </div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">02</span><div><h2>环境与指数</h2><p>EXT 环境指数 · 11 项判据通过 6 项</p></div></div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">EXT 合成</div><div class="v">+2 分</div><div class="s">大盘势能 −2 ＋ 情绪动能 +4</div></div>
+        <div class="kv"><div class="k">环境定性</div><div class="v" style="font-family:inherit;font-size:17px">弱市 · 结构性强势</div><div class="s">势能仍弱，动能略有回暖</div></div>
+        <div class="kv"><div class="k">上证指数收盘</div><div class="v">3602.57</div><div class="s">−0.87% · 跌破 3605.39 支撑</div></div>
+        <div class="kv"><div class="k">破位状态</div><div class="v" style="font-family:inherit;font-size:17px">第 1 天</div><div class="s">先按破位日处理，不预设次日修复</div></div>
+      </div>
+      <div class="r-body"><p>EXT 的读法是<strong>先定底色、再看题材</strong>：+2 只够到中性偏弱，意味着这一天任何强势都要打折看待——强的是结构，不是环境。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">03</span><div><h2>市场广度与情绪</h2><p>全市场聚合统计 · 亏钱效应集中</p></div></div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">上涨 / 下跌家数</div><div class="v">1136 : 4344</div><div class="s">上涨比 20.39%，约五分之四个股下跌</div></div>
+        <div class="kv"><div class="k">涨停 / 跌停</div><div class="v">32 / 60 家</div><div class="s">跌停多于涨停 · 东方财富池口径</div></div>
+        <div class="kv"><div class="k">跌幅 ≥ 5%</div><div class="v">1,021 家</div><div class="s">大跌家数大幅放大，亏钱面扩散</div></div>
+        <div class="kv"><div class="k">亏钱效应比</div><div class="v">31.91</div><div class="s">大跌家数 ÷ 涨停家数</div></div>
+      </div>
+      <div class="r-body"><p>指数只跌 0.87%，体感却远比跌幅重，原因全在广度：<strong>先看上涨比与大跌家数，再看指数点位</strong>，是破位日复盘的固定顺序。</p></div>
+
+      <figure class="fig" style="margin-left:0;margin-right:0">
+        <p class="fig-k">ILLUSTRATION <b>·</b> 情绪周期</p>
+        <h3>情绪走完一圈，才算一个周期</h3>
+        <svg viewBox="0 0 340 168" role="img" aria-label="情绪周期波形：冰点、修复、启动、发酵、高潮、分化、退潮依次循环；今日位于退潮之后、修复初段的观察位置">
+          <line x1="10" y1="128" x2="330" y2="128" stroke="rgba(244,240,230,.18)" stroke-width="1" stroke-dasharray="4 4"/>
+          <path d="M14,118 C44,120 58,112 76,92 C94,72 108,44 138,30 C168,16 196,22 220,48 C244,74 258,102 282,114 C300,123 314,124 328,120" fill="none" stroke="#E3B34E" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="14" cy="118" r="4" fill="#3EC9B6"/>
+          <circle cx="76" cy="92" r="4" fill="#F4F0E6"/>
+          <circle cx="112" cy="52" r="4" fill="#F4F0E6"/>
+          <circle cx="152" cy="27" r="4" fill="#F4F0E6"/>
+          <circle cx="192" cy="24" r="4.5" fill="#E4573D"/>
+          <circle cx="232" cy="62" r="4" fill="#F4F0E6"/>
+          <circle cx="282" cy="114" r="4" fill="#3EC9B6"/>
+          <circle cx="52" cy="106" r="7" fill="none" stroke="#E3B34E" stroke-width="2"/>
+          <circle cx="52" cy="106" r="3" fill="#E3B34E"/>
+          <text x="14" y="146" font-size="11" fill="#C9CED4">冰点</text>
+          <text x="64" y="146" font-size="11" font-weight="700" fill="#E3B34E">修复</text>
+          <text x="100" y="146" font-size="11" fill="#C9CED4">启动</text>
+          <text x="140" y="146" font-size="11" fill="#C9CED4">发酵</text>
+          <text x="180" y="146" font-size="11" fill="#FF7A6B">高潮</text>
+          <text x="220" y="146" font-size="11" fill="#C9CED4">分化</text>
+          <text x="270" y="146" font-size="11" fill="#C9CED4">退潮</text>
+          <text x="30" y="88" font-size="10.5" font-weight="700" fill="#E3B34E">▲ 今日位置</text>
+        </svg>
+        <p class="fig-cap">情绪按 <strong>冰点 → 修复 → 启动 → 发酵 → 高潮 → 分化 → 退潮</strong> 循环往复。今天 EXT 从 −14 回到 <span class="gold">+2</span>、情绪动能 +4，像是退潮之后刚进<strong>修复初段</strong>——只是观察位置，不是反转确认，后面几天走不走得出来，要靠广度修复来验证。</p>
+      </figure>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">04</span><div><h2>资金流向与题材排行</h2><p>按大单资金净流入排序 · 前五名</p></div></div>
+      <div class="flow-list">
+        <div class="flow-row"><span class="no">01</span><div><div class="name">防御性滞涨大蓝筹</div><div class="desc">37 只成员 · 破位日资金首选的防御方向</div></div><div class="amt">+14.09<small>亿元</small></div></div>
+        <div class="flow-row"><span class="no">02</span><div><div class="name">算力网络主导者</div><div class="desc">18 只成员 · 科技方向中资金最集中的一支</div></div><div class="amt">+8.86<small>亿元</small></div></div>
+        <div class="flow-row"><span class="no">03</span><div><div class="name">交通运输</div><div class="desc">99 只成员 · 大容量方向的承接</div></div><div class="amt">+7.91<small>亿元</small></div></div>
+        <div class="flow-row"><span class="no">04</span><div><div class="name">有线电视</div><div class="desc">15 只成员 · 资金与涨停表现同步出现</div></div><div class="amt">+6.99<small>亿元</small></div></div>
+        <div class="flow-row"><span class="no">05</span><div><div class="name">电池</div><div class="desc">23 只成员 · 事件驱动与权重承接为主</div></div><div class="amt">+5.51<small>亿元</small></div></div>
+      </div>
+      <div class="r-body" style="margin-top:10px"><p>读法只有一条：<strong>先确认资金去向，再谈题材强弱</strong>。单日资金排名不等于龙头地位，龙头看高度与带动效应，这也是下一节周期定位要回答的问题。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">05</span><div><h2>题材周期详解</h2><p>位置比涨幅重要：每个方向现在站在哪一步</p></div></div>
+      <div class="detail-card"><h3>防御性滞涨大蓝筹 <span class="stage-pill">资金抱团</span></h3><p>净流入居首、成员 37 只。定性是避险主导的抱团，而非新主线启动——观察重点是抱团能否持续，以及环境回暖后资金是否回流进攻方向。</p></div>
+      <div class="detail-card"><h3>有线电视 <span class="stage-pill amber">资金与涨停共振</span></h3><p>净流入居第 4、成员 15 只，资金流入与涨停表现同日出现，属于当天少数「资金＋情绪」共振的方向，持续性留待次日验证。</p></div>
+      <div class="detail-card"><h3>电池 <span class="stage-pill amber">事件驱动</span></h3><p>净流入居第 5、成员 23 只，承接以事件驱动与权重为主。事件驱动的特点是来得快，也需要次日承接来证明不是一日脉冲。</p></div>
+      <div class="detail-card"><h3>传媒影视 <span class="stage-pill rose">高位分化</span></h3><p>处于高位分化阶段，锚的成色受损。这一节在正式报告里只写观察：分化如何演变、锚能否修复，不在分化日追加强度判断。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">06</span><div><h2>连板与梯队结构</h2><p>高度还在，梯队偏窄</p></div></div>
+      <div class="kv-grid">
+        <div class="kv"><div class="k">连板家数</div><div class="v">11 家</div><div class="s">情绪高度没有消失</div></div>
+        <div class="kv"><div class="k">最高板</div><div class="v">4 板</div><div class="s">高度还在，但梯队宽度不足</div></div>
+      </div>
+      <div class="r-body"><p>样张在此只展示<strong>聚合层梯队结构</strong>：连板家数、最高高度、涨停与跌停的对比。正式报告的会员版同样只发聚合层，不列个股名单——结构能说明情绪，名单不构成建议。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">07</span><div><h2>环境趋势：五日 EXT 序列</h2><p>单日 +2，要放回五天里看</p></div></div>
+      <div class="trend-box" style="margin-top:0">
+        <svg class="trend-svg" viewBox="0 0 320 140" role="img" aria-label="EXT 序列：11月10日正22、11月11日正22、11月12日负16、11月13日负14、11月16日正2">
+          <line x1="8" y1="76.7" x2="312" y2="76.7" stroke="var(--line-strong)" stroke-width="1" stroke-dasharray="4 4"/>
+          <text x="310" y="70" text-anchor="end" font-size="9" fill="var(--muted)">0</text>
+          <polyline points="20,18 90,18 160,119 230,114 300,71" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="20" cy="18" r="4.5" fill="var(--red)"/><circle cx="90" cy="18" r="4.5" fill="var(--red)"/>
+          <circle cx="160" cy="119" r="4.5" fill="var(--green)"/><circle cx="230" cy="114" r="4.5" fill="var(--green)"/>
+          <circle cx="300" cy="71" r="5.5" fill="var(--red)" stroke="var(--paper)" stroke-width="2"/>
+        </svg>
+        <div class="trend-values"><span>+22</span><span>+22</span><span>−16</span><span>−14</span><span>+2</span></div>
+        <div class="trend-values" style="font-family:inherit;font-size:11px;font-weight:600;color:var(--muted)"><span>11-10</span><span>11-11</span><span>11-12</span><span>11-13</span><span>11-16</span></div>
+      </div>
+      <div class="r-body" style="margin-top:10px"><p>序列从 +22 连续回落到 −16、−14，再回到 +2：这是<strong>急跌后的第一次回稳</strong>，不是趋势反转的确认。回稳与反转之间，隔着后面几天的验证。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">08</span><div><h2>次日验证清单</h2><p>复盘的终点不是结论，是明天要核对的问题</p></div></div>
+      <div class="verify-list">
+        <div class="verify-item"><span class="verify-q">?</span><span><b>支撑是否收回：</b>指数能否重新站回 3605.39 上方，还是破位进入第 2 天？</span></div>
+        <div class="verify-item"><span class="verify-q">?</span><span><b>广度是否修复：</b>上涨比能否回到三成以上，大跌家数是否明显收敛？</span></div>
+        <div class="verify-item"><span class="verify-q">?</span><span><b>抱团是否松动：</b>防御方向的资金是继续流入，还是随环境回暖转向进攻方向？</span></div>
+        <div class="verify-item"><span class="verify-q">?</span><span><b>共振是否延续：</b>有线电视的资金与涨停共振，次日还有没有承接？</span></div>
+        <div class="verify-item"><span class="verify-q">?</span><span><b>EXT 是否站稳零轴：</b>+2 之后是继续回升，还是再次跌回负值区？</span></div>
+      </div>
+      <div class="r-body"><p>这份清单就是复盘与预测的分界：<strong>只记录今天已经发生的，再把不确定的留成问题</strong>，等明天的真实行情来判卷。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">09</span><div><h2>附：交易系统框架</h2><p>这份复盘背后的判断顺序 —— 先过四环，再看十维度，最后才谈战法</p></div></div>
+
+      <figure class="fig" style="margin-left:0;margin-right:0">
+        <p class="fig-k">ILLUSTRATION <b>·</b> 四环权重</p>
+        <h3>四环漏斗：主线是第一闸门</h3>
+        <svg viewBox="0 0 340 196" role="img" aria-label="四环漏斗示意：由外到内依次为主线、周期与情绪、角色与龙头、策略与时机，任一环不对即筛掉">
+          <circle cx="105" cy="98" r="82" fill="none" stroke="rgba(244,240,230,.22)" stroke-width="1.5"/>
+          <circle cx="105" cy="98" r="60" fill="none" stroke="rgba(227,179,78,.55)" stroke-width="1.5"/>
+          <circle cx="105" cy="98" r="39" fill="none" stroke="rgba(228,87,61,.65)" stroke-width="1.5"/>
+          <circle cx="105" cy="98" r="19" fill="#E3B34E"/>
+          <text x="105" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#14181D">入选</text>
+          <text x="105" y="10" text-anchor="middle" font-size="10.5" fill="#9AA3AD">A 主线</text>
+          <g font-size="12" fill="#C9CED4">
+            <text x="205" y="52">外环越大，权重越靠前</text>
+            <text x="205" y="86">先判主线，再判周期</text>
+            <text x="205" y="120">再定角色，最后谈时机</text>
+            <text x="205" y="154" font-weight="700" fill="#E3B34E">无主线 ＝ 混沌轮动</text>
+          </g>
+        </svg>
+        <div class="ring-legend">
+          <div><span class="ring-dot" style="background:#F4F0E6">A</span><span><b>主线 · 第一闸门。</b>先确认钱的主攻方向；没有主线，后面三环不用看。</span></div>
+          <div><span class="ring-dot" style="background:#E3B34E">B</span><span><b>周期 / 情绪。</b>题材处在启动、发酵、高潮还是分化退潮，决定观察方式。</span></div>
+          <div><span class="ring-dot" style="background:#E4573D;color:#fff">C</span><span><b>角色 / 龙头。</b>看高度与带动效应分层：龙头、中军、强趋势、跟随，各归各位。</span></div>
+          <div><span class="ring-dot" style="background:#3EC9B6">D</span><span><b>策略 / 时机。</b>前三环都对，才轮到形态与时机；任一环不对，直接筛掉。</span></div>
+        </div>
+        <p class="fig-cap">今天的套用：破位日资金抱团防御，<strong>主线并不清晰</strong>——按四环的规矩，这种日子先停在 A 环做观察，而不是急着往后走。</p>
+      </figure>
+
+      <figure class="fig" style="margin-left:0;margin-right:0">
+        <p class="fig-k">ILLUSTRATION <b>·</b> 十维度 × 两大战法</p>
+        <h3>十个维度逐项核对，两大战法择机而用</h3>
+        <div class="dims" role="img" aria-label="十维度：周期、情绪、主线、龙头、K线、支撑压力、事件序列、快慢线、弱转强、一进二">
+          <div class="dim"><div class="n">01</div><div class="t">周期</div></div>
+          <div class="dim"><div class="n">02</div><div class="t">情绪</div></div>
+          <div class="dim"><div class="n">03</div><div class="t">主线</div></div>
+          <div class="dim"><div class="n">04</div><div class="t">龙头</div></div>
+          <div class="dim"><div class="n">05</div><div class="t">K 线</div></div>
+          <div class="dim"><div class="n">06</div><div class="t">支撑压力</div></div>
+          <div class="dim"><div class="n">07</div><div class="t">事件序列</div></div>
+          <div class="dim"><div class="n">08</div><div class="t">快 / 慢线</div></div>
+          <div class="dim"><div class="n">09</div><div class="t">弱转强</div></div>
+          <div class="dim"><div class="n">10</div><div class="t">1 进 2</div></div>
+        </div>
+        <div class="tactics">
+          <div class="tactic gold">
+            <div class="tk">战法一</div>
+            <h4>弱转强</h4>
+            <p>弱势里出现转强信号，先看<strong>承接与确认</strong>：分歧之后能被资金重新接住、带动同方向跟随，才算转强成立；只有单日脉冲，不算。</p>
+          </div>
+          <div class="tactic">
+            <div class="tk">战法二</div>
+            <h4>1 进 2</h4>
+            <p>首板次日的晋级观察：看它在<strong>梯队里的位置与带动效应</strong>，而不是单日资金排名；梯队偏窄的日子，晋级难度天然更高。</p>
+          </div>
+        </div>
+        <p class="fig-rule"><strong>纪律闸门优先：</strong>右侧未兑现之前不动——赔率再好，也要等十维度逐项对上、四环逐环通过，战法才有出场资格。</p>
+      </figure>
+
+      <div class="r-body"><p>把这一节放回今天：EXT +2、上涨比 20.39%、梯队最高 4 板——十维度里<strong>周期与情绪只到修复初段、主线尚未确立</strong>，所以本报告通篇只做观察与验证，这正是系统框架落到一天复盘里的样子。</p></div>
+    </section>
+
+    <section class="r-section">
+      <div class="r-head"><span class="r-no">10</span><div><h2>实战判断案例</h2><p>取自《Tony 微信投资判断案例集 v0.5》（W01–W11）中较有代表性的几例 · 每例只列判断、核验与结论</p></div></div>
+      <div class="case-banner"><strong>本章口径：</strong>以下均为<strong>历史判断案例</strong>，只讲当时判断与独立行情核验；不写已实现收益、不计算胜率，个股名称按原文保留。<strong>不是荐股，不构成投资建议。</strong></div>
+      <div class="case-list">
+        <article class="case-card">
+          <div class="case-head"><span class="case-id">W01</span><h3>清仓预警</h3><span class="case-date">2025-04-03</span></div>
+          <div class="case-lines">
+            <div class="case-line"><b>当时判断</b><span>4 月 3 日 08:48 开盘前明确提出「今天要清空所有股票」「安全第一」；事后补充说明为利用清明假期休市空档，提前防范贸易战风险、保留现金等待重新定价。</span></div>
+            <div class="case-line"><b>独立行情核验</b><span>2025-04-07 系统性大跌：上证指数收 3096.58 点、−7.34%，深证成指 −9.66%，创业板指 −12.50%（澎湃新闻当日报道）。</span></div>
+            <div class="case-line"><b>结论</b><span>清仓判断时间早于大跌，方向上符合风险回避；是否完全执行、实际卖出价格未验证，不计算回避损失。</span></div>
+          </div>
+        </article>
+        <article class="case-card">
+          <div class="case-head"><span class="case-id">W04</span><h3>蓝色光标 · 弱转强涨停</h3><span class="case-date">2025-12-30 至 12-31</span></div>
+          <div class="case-lines">
+            <div class="case-line"><b>当时判断</b><span>12 月 30 日晚提出重点留意蓝色光标，把放量上影线看作试盘／释放套牢盘，等回调后的弱转强；12 月 31 日 09:39 判断出现典型弱转强，指出集合竞价呈台阶式上升。</span></div>
+            <div class="case-line"><b>独立行情核验</b><span>2025-12-31 蓝色光标收 11.52 元、+20.00%，换手率 29.54%，成交额 111.65 亿元；盘中 11:12 触及涨停（东方财富 Choice、证券之星）。</span></div>
+            <div class="case-line"><b>结论</b><span>前夜预案加次日竞价修正的时间链成立，当日确实涨停；券商真实成交回报与竞价逐笔数据未独立证明。</span></div>
+          </div>
+        </article>
+        <article class="case-card">
+          <div class="case-head"><span class="case-id">W09</span><h3>国产光刻机 · 四只候选三只涨停</h3><span class="case-date">2025-10-13</span></div>
+          <div class="case-lines">
+            <div class="case-line"><b>当时判断</b><span>贸易摩擦背景下提出「下周短线抄底」方向之一为国产光刻机，候选为新莱应材、初灵信息、至纯科技、利和兴；另有 3806 点附近的指数观察。</span></div>
+            <div class="case-line"><b>独立行情核验</b><span>2025-10-13：新莱应材 +20.00%、至纯科技 +10.00%、利和兴 +20.01% 均涨停，初灵信息 −4.32%；当日上证开盘 3800.11 点，与 3806 点观察位相差 5.89 点。</span></div>
+            <div class="case-line"><b>结论</b><span>行情事实为四只中三只涨停、一只下跌，不能说四只全涨停；原微信发送时点尚待原始记录验证，至纯科技一字板的可成交性亦受限，不据此推导胜率。</span></div>
+          </div>
+        </article>
+        <article class="case-card">
+          <div class="case-head"><span class="case-id">W10</span><h3>闻泰科技 · 抄底与阻止追高</h3><span class="case-date">2025-10 至 11</span></div>
+          <div class="case-lines">
+            <div class="case-line"><b>当时判断</b><span>安世半导体事件后观察约 34 元支撑区，通知两位朋友参与抄底；股价大涨后，明确阻止其中一位朋友追高，并提示尾盘急拉的盘口风险。</span></div>
+            <div class="case-line"><b>独立行情核验</b><span>2025-10-15 盘中低点 34.50 元、收 38.19 元；10-27 盘中触及 45.11 元涨停价、收 44.54 元（+8.61%）未封住；11-07 尾盘最后三分钟急拉、收 45.00 元（+9.70%）逼近涨停未封住；此后数月回落，2026-05-06 因审计意见问题被实施退市风险警示、当日跌停收 26.71 元。</span></div>
+            <div class="case-line"><b>结论</b><span>同一只股票在不同位置给出相反建议——低位支撑区可小心参与，大涨后风险未消不追高；朋友的实际成交与盈利金额未独立验证，未发生的追高亏损属反事实，不计入避免损失。</span></div>
+          </div>
+        </article>
+        <article class="case-card">
+          <div class="case-head"><span class="case-id">W11</span><h3>昂利康 · 做 T 解套</h3><span class="case-date">2025-11-13 至 11-14</span></div>
+          <div class="case-lines">
+            <div class="case-line"><b>当时判断</b><span>帮已被套的朋友处理昂利康：11 月 13 日给出关键价 45.4 元并明确「不突破就不加」；11 月 14 日判断已突破后，提出「涨到 47 可以做 T，上面有压力」。</span></div>
+            <div class="case-line"><b>独立行情核验</b><span>2025-11-14 盘中 10:10 报 45.97 元、10:22 报 46.77 元；当日最高 48.90 元、收盘 47.00 元、+5.52%（东方财富、证券之星）。</span></div>
+            <div class="case-line"><b>结论</b><span>45.4 元突破与 47 元压力的判断获行情支持，47 元是当日收盘价、不是全天最高点；朋友的原始成本、实际成交与最终解套净收益未独立验证（解套为当事人亲述）。</span></div>
+          </div>
+        </article>
+      </div>
+      <div class="case-counter"><strong>反例 W06（机器人，2025-12-30）：</strong>方向判断对了，但条件单设价过低没有成交，山子高科、五洲新春等机会就此错过——未成交不计入成功案例，判断对与执行到是两回事。</div>
+    </section>
+
+    <footer class="report-foot">
+      口径说明：资金为大单资金净流入；涨停 / 跌停为东方财富池口径；广度为全市场聚合统计；EXT 为环境合成指数（大盘势能 ＋ 情绪动能，11 项判据）。本样张仅展示报告结构与已发生的聚合层历史数据，不构成投资建议。「实战判断案例」一章来源为《Tony 微信投资判断案例集 v0.5》，为历史判断与行情核验记录，不是荐股，不构成投资建议。
+      <div class="report-actions">
+        <button type="button" class="btn-primary" data-close-report>← 返回四屏看板样张</button>
+      </div>
+    </footer>
+  </article>
+</main>
+
+<footer class="disclaimer">仅为公开数据汇总与复盘方法分享，不构成投资建议</footer>
+
+<script>
+(function(){
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.dots-nav button'));
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.getElementById(btn.getAttribute('data-target'));
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  /* --- View switching: board <-> full report --- */
+  var deck = document.querySelector('.deck');
+  var reportView = document.getElementById('reportView');
+  var dotsNav = document.querySelector('.dots-nav');
+  function showReport(){
+    if(deck) deck.hidden = true;
+    if(dotsNav) dotsNav.style.display = 'none';
+    if(reportView) reportView.hidden = false;
+    window.scrollTo(0,0);
+    try{ history.replaceState(null,'','#report'); }catch(e){}
+  }
+  function showBoard(){
+    if(reportView) reportView.hidden = true;
+    if(deck) deck.hidden = false;
+    if(dotsNav) dotsNav.style.display = '';
+    window.scrollTo(0,0);
+    try{ history.replaceState(null,' ','#'); }catch(e){}
+  }
+  document.querySelectorAll('[data-open-report]').forEach(function(el){ el.addEventListener('click', showReport); });
+  document.querySelectorAll('[data-close-report]').forEach(function(el){ el.addEventListener('click', showBoard); });
+  if(window.location && window.location.hash === '#report'){ showReport(); }
+
+  var posters = Array.prototype.slice.call(document.querySelectorAll('.poster'));
+  if('IntersectionObserver' in window){
+    var navObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          buttons.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-target')===e.target.id); });
+        }
+      });
+    }, {rootMargin:'-40% 0px -50% 0px'});
+    posters.forEach(function(p){ navObs.observe(p); });
+    var revObs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); revObs.unobserve(e.target); } });
+    }, {threshold:.08});
+    document.querySelectorAll('.reveal').forEach(function(el){ revObs.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

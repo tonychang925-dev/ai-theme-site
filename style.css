@@ -288,6 +288,95 @@ em {
 .faq h3:first-child { margin-top: 0; }
 .faq p { margin: 0; color: #aebccb; }
 
+/* 插图（情绪周期、四环、十维度）——沿用首页深色 + 薄荷绿配色 */
+.fig {
+  margin: 40px auto 0;
+  max-width: 860px;
+  border-radius: 18px;
+  background: #101c17;
+  color: #f2f5f3;
+  padding: 28px 30px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.fig .fig-k { font-size: 12px; letter-spacing: 0.16em; font-weight: 800; color: #7d8ea3; margin: 0; }
+.fig .fig-k b { color: #01e0af; font-weight: 800; }
+.fig h3 { font-size: 22px; line-height: 1.35; margin: 8px 0 0; font-weight: 800; color: #fff; text-align: left; }
+.fig svg { width: 100%; height: auto; display: block; margin-top: 14px; }
+.fig-cap { font-size: 15px; line-height: 1.7; color: #aebccb; margin: 14px 0 2px; }
+.fig-cap strong { color: #fff; }
+.fig-cap .hl { color: #01e0af; font-weight: 800; }
+.ring-legend { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.ring-legend div { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.6; color: #aebccb; }
+.ring-legend b { color: #fff; }
+.ring-dot {
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 800;
+  margin-top: 1px; color: #052018;
+}
+.dims { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+.dim { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 12px 4px 10px; text-align: center; background: rgba(255, 255, 255, 0.03); }
+.dim .n { font-family: ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 800; color: #01e0af; letter-spacing: 0.06em; }
+.dim .t { font-size: 15px; font-weight: 800; color: #fff; margin-top: 4px; line-height: 1.25; }
+.tactics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.tactic { border-radius: 14px; padding: 18px 18px 14px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); }
+.tactic.mint { border-color: rgba(1, 224, 175, 0.5); background: rgba(1, 224, 175, 0.07); }
+.tactic .tk { font-size: 12px; letter-spacing: 0.14em; font-weight: 800; color: #01e0af; }
+.tactic h4 { font-size: 19px; margin: 8px 0 0; color: #fff; line-height: 1.3; }
+.tactic p { font-size: 15px; line-height: 1.7; color: #aebccb; margin: 8px 0 0; }
+.tactic p strong { color: #fff; }
+.fig-rule { margin-top: 16px; border-top: 1px dashed rgba(255, 255, 255, 0.2); padding-top: 14px; font-size: 15px; line-height: 1.7; color: #aebccb; }
+.fig-rule strong { color: #01e0af; }
+
+/* 样张入口 */
+.sample-cta { margin-top: 28px; text-align: center; }
+.sample-cta .btn { margin-right: 14px; }
+.sample-cta-note { color: #7d8ea3; font-size: 14px; }
+
+/* 成功案例 */
+.case-banner {
+  border: 1px dashed rgba(1, 224, 175, 0.45);
+  border-radius: 14px;
+  padding: 16px 20px;
+  background: rgba(1, 224, 175, 0.06);
+  font-size: 15px;
+  line-height: 1.7;
+  color: #aebccb;
+  margin: 32px auto 0;
+  max-width: 860px;
+}
+.case-banner strong { color: #fff; }
+.case-list { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; }
+.case-card {
+  background: #101c17;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  padding: 26px 30px;
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+.case-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.case-id {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px; font-weight: 800; color: #052018;
+  background: #01e0af; border-radius: 6px; padding: 3px 9px;
+}
+.case-head h3 { margin: 0; font-size: 21px; color: #fff; font-weight: 800; }
+.case-date { color: #7d8ea3; font-size: 14px; margin-left: auto; }
+.case-lines { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.case-line { display: grid; grid-template-columns: 110px 1fr; gap: 14px; font-size: 15px; line-height: 1.7; color: #aebccb; }
+.case-line b { color: #01e0af; font-size: 14px; padding-top: 2px; }
+.case-line span { color: #dfe7e2; }
+.case-counter {
+  max-width: 860px; margin: 24px auto 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+  padding-top: 18px;
+  font-size: 15px; line-height: 1.7; color: #aebccb;
+}
+.case-counter strong { color: #fff; }
+
 /* 页脚 */
 .site-footer {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -318,4 +407,11 @@ em {
   .site-header nav a.nav-cta { margin-left: 0; }
   .cta-panel { padding: 40px 22px; }
   .bignum { font-size: 44px; }
+  .fig { padding: 22px 18px 16px; }
+  .dims { grid-template-columns: repeat(3, 1fr); }
+  .tactics { grid-template-columns: 1fr; }
+  .case-card { padding: 20px 18px; }
+  .case-line { grid-template-columns: 1fr; gap: 2px; }
+  .case-date { margin-left: 0; }
+  .sample-cta .btn { margin-right: 0; margin-bottom: 10px; }
 }

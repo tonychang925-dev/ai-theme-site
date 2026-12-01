@@ -33,6 +33,8 @@ table.data td.num, table.data th.num { text-align: right; }
 .sub { color: #7d8ea3; font-size: 14px; margin: 14px 0 0; }
 .note-line { color: #aebccb; font-size: 15px; margin: 10px 0 0; }
 .note-line strong { color: #fff; }
+.news-meta { color: #7d8ea3; font-size: 13px; }
+.trunc { color: #f59e0b; font-size: 13px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
 ul.plain { margin: 14px 0 0; padding-left: 20px; color: #dfe7e2; }
 ul.plain li { margin: 8px 0; }
 .section-head { margin-top: 56px; }
@@ -185,8 +187,30 @@ ul.plain li { margin: 8px 0; }
         }).join('') + '</ul>';
     }
     if (ml.evidence) html += '<p class="note-line">证据：' + esc(ml.evidence) + '</p>';
+    if (ml.news !== null && ml.news !== undefined) {
+      html += '<p class="note-line"><strong>新闻：</strong></p>' + renderNewsList(ml.news);
+    }
     html += '</div>';
     return html;
+  }
+
+  // Render a news list (per-mainline or top-level). Empty array = no related news today.
+  // News item schema (live): {title, source} — time / summary / truncated are optional
+  // and only rendered when present, so older snapshots without news still render.
+  function renderNewsList(items) {
+    if (!items) return '';
+    if (!items.length) return '<p class="note-line">本日无相关新闻</p>';
+    return '<ul class="plain">' + items.map(function (n) {
+      var meta = esc(n.source || '');
+      if (n.time) meta += ' · ' + esc(n.time);
+      var s = '<li>' + esc(n.title) +
+        (n.truncated ? '<span class="trunc">摘要截断</span>' : '') +
+        (meta ? '<br><span class="news-meta">' + meta + '</span>' : '');
+      if (n.summary && n.summary !== n.title) {
+        s += '<br><span style="color:#aebccb;">' + esc(n.summary) + '</span>';
+      }
+      return s + '</li>';
+    }).join('') + '</ul>';
   }
 
   function render(data, corrections, corrected) {
@@ -250,6 +274,14 @@ ul.plain li { margin: 8px 0; }
     // Mainlines
     html += '<div class="section-head"><h2>主线</h2></div><div class="grid" style="margin-top:24px;">' +
       d.mainlines.map(function (ml, i) { return renderMainline(ml, i, corrected); }).join('') + '</div>';
+
+    // Top-level news (items not attributable to a single mainline)
+    if (d.news) {
+      html += '<div class="section-head"><h2>今日重点新闻</h2></div><div class="card" style="margin-top:24px;">' +
+        '<p class="card-en">NEWS · 今日重点新闻</p>' +
+        (d.news_source ? '<p class="sub">来源：' + esc(d.news_source) + '</p>' : '') +
+        renderNewsList(d.news) + '</div>';
+    }
 
     // Funds table
     html += '<div class="section-head"><h2>资金</h2></div><div class="sample">' +

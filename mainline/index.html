@@ -97,6 +97,29 @@ ul.plain li { margin: 8px 0; }
   function fmtInt(v) { return (v === null || v === undefined) ? '—' : String(v); }
   function fmtPct(v) { return (v === null || v === undefined) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
   function fmtYi(v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(2) + ' 亿'; }
+  // C2 candidate list: one line per candidate — name（code）· N 板 · 收盘 X（+Y%）.
+  // Fields may be null (unverified); only present fields are shown.
+  function fmtCandidate(c) {
+    if (!c || typeof c !== 'object') return '';
+    var s = '';
+    if (c.name) s += esc(c.name);
+    if (c.code) s += (s ? '（' : '') + esc(c.code) + (s ? '）' : '');
+    if (c.boards !== null && c.boards !== undefined) s += ' · ' + esc(c.boards) + ' 板';
+    if (c.close !== null && c.close !== undefined) s += ' · 收盘 ' + fmt2(c.close);
+    if (c.pct !== null && c.pct !== undefined) s += '（' + fmtPct(c.pct) + '）';
+    return s || '（候选信息不完整）';
+  }
+  // c2_candidates is one of: a list (schema v2), a count (v1, list pending),
+  // or null (no candidates). A bare count renders as "N 名（名单待补）".
+  function renderC2(c2) {
+    if (Array.isArray(c2)) {
+      if (c2.length === 0) return '<p class="note-line">C2 候选：本日无候选名单</p>';
+      return '<p class="note-line"><strong>C2 候选：</strong></p><ul class="plain">' +
+        c2.map(function (c) { return '<li>' + fmtCandidate(c) + '</li>'; }).join('') + '</ul>';
+    }
+    if (typeof c2 === 'number') return '<p class="note-line">C2 候选：' + esc(c2) + ' 名（名单待补）</p>';
+    return '';
+  }
   function valOrDash(v) { return (v === null || v === undefined || v === '') ? '—' : esc(v); }
 
   // Set a value by a dotted path such as mainlines[0].status, pool.exits, notes[2], ext.score.
@@ -165,14 +188,12 @@ ul.plain li { margin: 8px 0; }
     if (ml.price_ma5 !== null && ml.price_ma5 !== undefined) html += '<div><dt>题材 MA5</dt><dd>' + fmt2(ml.price_ma5) + '</dd></div>';
     if (ml.price_ma10 !== null && ml.price_ma10 !== undefined) html += '<div><dt>题材 MA10</dt><dd>' + fmt2(ml.price_ma10) + '</dd></div>';
     if (ml.price_ma20 !== null && ml.price_ma20 !== undefined) html += '<div><dt>题材 MA20</dt><dd>' + fmt2(ml.price_ma20) + '</dd></div>';
-    if (ml.c2_candidates !== null && ml.c2_candidates !== undefined) {
-      html += '<div><dt>C2 候选数</dt><dd>' + esc(ml.c2_candidates) + '</dd></div>';
-    }
     html += '</dl>';
     if (ml.cycle_note) html += '<p class="note-line">周期：' + esc(ml.cycle_note) + '</p>';
     if (ml.funds_note) html += '<p class="note-line">资金口径：' + esc(ml.funds_note) + '</p>';
     if (ml.price_note) html += '<p class="note-line">价格：' + esc(ml.price_note) + '</p>';
     if (ml.c2_note) html += '<p class="note-line">C2：' + esc(ml.c2_note) + '</p>';
+    html += renderC2(ml.c2_candidates);
     html += renderLeader(ml, idx, corrected);
     if (ml.former_leader) {
       var f = ml.former_leader;

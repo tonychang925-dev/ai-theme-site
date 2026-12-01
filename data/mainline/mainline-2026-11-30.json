@@ -134,7 +134,15 @@
       ]
     },
     {
-      "c2_candidates": 22,
+      "c2_candidates": [
+        {
+          "boards": 4,
+          "close": 8.54,
+          "code": "002197",
+          "name": "证通电子",
+          "pct": 10.05
+        }
+      ],
       "code": "9014001",
       "cycle": null,
       "cycle_note": "复盘未给周期阶段，无法核对",
@@ -175,7 +183,15 @@
       ]
     },
     {
-      "c2_candidates": 24,
+      "c2_candidates": [
+        {
+          "boards": 5,
+          "close": 3.48,
+          "code": "603030",
+          "name": "全筑股份",
+          "pct": 10.13
+        }
+      ],
       "code": "9014636",
       "cycle": null,
       "cycle_note": "复盘未给周期阶段，无法核对",
@@ -387,7 +403,7 @@
     "pass": 172,
     "unknown": 1
   },
-  "schema_version": 1,
+  "schema_version": 2,
   "source": {
     "review": "AI Theme 服务快照 2026-11-30 review_report v1（mira-publish，2026-11-30T13:04:56Z）",
     "rulings": "C 层龙头裁决（Lily 确认，2026-11-30 晚）"

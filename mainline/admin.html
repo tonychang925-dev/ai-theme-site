@@ -74,7 +74,20 @@
 .edits-list code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #01e0af; }
 .status-line { color: #7d8ea3; font-size: 14px; margin: 18px 0 0; }
 .status-line.error { color: #f59e0b; }
-@media (max-width: 720px) { .field-row { grid-template-columns: 1fr; } .form-card { padding: 22px 18px; } }
+.leader-item { border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px 20px; margin: 18px 0; background: rgba(255,255,255,0.03); }
+.leader-item h3 { margin: 0 0 4px; font-size: 18px; color: #fff; }
+.leader-item h3 .muted { color: #7d8ea3; font-size: 14px; font-weight: 400; }
+.leader-now { color: #dfe7e2; font-size: 15px; margin: 8px 0; line-height: 1.7; }
+.cand-row { margin: 10px 0; }
+.cand-row .cand-label { color: #aebccb; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.cand-btn { display: inline-block; margin: 0 8px 8px 0; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(1,224,175,0.5); background: rgba(1,224,175,0.08); color: #dfe7e2; font-size: 14px; cursor: pointer; font-family: inherit; }
+.cand-btn:hover { background: rgba(1,224,175,0.18); }
+.leader-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.leader-form .field { margin: 10px 0; }
+.leader-actions { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-danger { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.6); color: #f59e0b; }
+.btn-danger:hover { background: rgba(245,158,11,0.22); }
+@media (max-width: 720px) { .field-row { grid-template-columns: 1fr; } .form-card { padding: 22px 18px; } .leader-form { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -92,7 +105,7 @@
     <div class="page-head">
       <p class="eyebrow">AI THEME · 主线跟踪</p>
       <h1>管理员编辑</h1>
-      <p class="lede">修改当日主线跟踪快照的字段。每次保存写入一条修正记录（GitHub 留痕），展示页叠加显示，Mac 端定时拉回。</p>
+      <p class="lede">修改当日主线跟踪快照的字段。龙头在下方龙头编辑区点选候选或手动输入；每次保存写入一条修正记录（GitHub 留痕），展示页叠加显示，Mac 端定时拉回。</p>
     </div>
 
     <div class="admin-banner">
@@ -101,9 +114,9 @@
       <p>切流前接口仅 VPS 本地可用，公网联通待 step 7 切流后生效。</p>
     </div>
 
-    <section class="form-card">
-      <h2>编辑一条修正</h2>
-      <p class="hint">先选日期与字段，旧值自动从当日快照读入；改新值、填原因后提交。同一字段同一天多次改动，以最新一次为准。</p>
+    <section class="form-card" id="shared-card">
+      <h2>提交信息</h2>
+      <p class="hint">日期、修改人、原因与令牌由下方两处编辑共用；令牌只进当次请求头，不保存。</p>
 
       <div class="field-row">
         <div class="field">
@@ -116,6 +129,30 @@
           <input type="text" id="by" value="Tony" autocomplete="off">
         </div>
       </div>
+
+      <div class="field">
+        <label for="reason">修改原因</label>
+        <textarea id="reason" placeholder="例如：龙头裁决更新；名称核实"></textarea>
+        <p class="sub">龙头编辑（设 / 删 / 增）必须写原因；通用单字段编辑可空。</p>
+      </div>
+
+      <div class="field">
+        <label for="token">管理员令牌 <span class="req">*</span></label>
+        <input type="password" id="token" autocomplete="off" placeholder="输入管理员令牌（仅用于本次提交，不保存）">
+        <p class="sub">令牌只放进本次请求的 Authorization 请求头，不写入浏览器本地存储，离开页面即消失。</p>
+      </div>
+    </section>
+
+    <section class="form-card" id="leader-card">
+      <h2>龙头编辑</h2>
+      <p class="hint">每条主线一个龙头编辑区。候选人来自当日快照的 C2 候选名单（Mira 每日提供）；点选候选即填入表单，也可手动输入。删除龙头须写无龙头说明；修改原因必填。保存后生成修正记录，与通用表单走同一接口。</p>
+      <p class="status-line" id="leader-status">正在加载当日快照……</p>
+      <div id="leader-list"></div>
+    </section>
+
+    <section class="form-card">
+      <h2>编辑一条修正（通用）</h2>
+      <p class="hint">先选字段，旧值自动从当日快照读入；改新值后提交。同一字段同一天多次改动，以最新一次为准。日期、修改人、原因与令牌见上方「提交信息」。</p>
 
       <div class="field">
         <label for="field">字段 <span class="req">*</span></label>
@@ -135,17 +172,6 @@
           <input type="text" id="new" autocomplete="off" placeholder="输入修正后的值；数字字段填数字，清空填 null">
           <p class="sub">数字字段（如资金、涨幅、评分）填数字即可；想把字段清空填 <code>null</code>。</p>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="reason">修改原因</label>
-        <textarea id="reason" placeholder="例如：名称核实；龙头裁决更新"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="token">管理员令牌 <span class="req">*</span></label>
-        <input type="password" id="token" autocomplete="off" placeholder="输入管理员令牌（仅用于本次提交，不保存）">
-        <p class="sub">令牌只放进本次请求的 Authorization 请求头，不写入浏览器本地存储，离开页面即消失。</p>
       </div>
 
       <button class="btn" id="submit" type="button">保存修正</button>
@@ -184,7 +210,15 @@
   var dateStatusEl = document.getElementById("date-status");
   var existingStatusEl = document.getElementById("existing-status");
   var existingListEl = document.getElementById("existing-list");
+  var leaderStatusEl = document.getElementById("leader-status");
+  var leaderListEl = document.getElementById("leader-list");
   var snapshot = null;
+  // correctionsDoc:当日修正文件（404 即 null）；leaderView:快照 + 修正叠加后
+  // 的视图（龙头编辑区按它显示与取 old 值）；leaderCandidates:每条主线的
+  // C2 候选名单（点选填入用，不放进 DOM 文本里解析）。
+  var correctionsDoc = null;
+  var leaderView = null;
+  var leaderCandidates = {};
 
   var POOL_FIELDS = ["c4_triggered", "c4_written", "c4_in_pool", "evaluated",
     "pass", "fail", "unknown", "gate_pass", "gate_fail", "gate_unknown",
@@ -273,6 +307,255 @@
     oldInput.value = displayValue(resolvePath(snapshot, field));
   }
 
+  // ---- 龙头编辑 ----
+  function esc(v) {
+    return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // 与展示页同款：按点路径写值（修正叠加用）。
+  function setPath(obj, field, value) {
+    var parts = field.replace(/\]/g, "").split(/\.|\[/);
+    var cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (cur[parts[i]] === null || cur[parts[i]] === undefined) cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+
+  function leaderSummary(L) {
+    if (!L || !L.code) return "当日无龙头";
+    var bits = [];
+    if (L.name) bits.push(esc(L.name));
+    bits.push(esc(L.code));
+    if (L.boards !== null && L.boards !== undefined) bits.push(esc(L.boards) + " 板");
+    if (L.close !== null && L.close !== undefined) bits.push("收盘 " + esc(L.close));
+    if (L.pct !== null && L.pct !== undefined) bits.push((Number(L.pct) > 0 ? "+" : "") + esc(L.pct) + "%");
+    if (L.status) bits.push(esc(L.status));
+    if (L.ruling) bits.push("裁决：" + esc(L.ruling));
+    return bits.join(" · ");
+  }
+
+  function candidateLabel(c) {
+    var s = "";
+    if (c.name) s += c.name;
+    if (c.code) s += (s ? "（" : "") + c.code + (s ? "）" : "");
+    if (c.boards !== null && c.boards !== undefined) s += " · " + c.boards + " 板";
+    if (c.close !== null && c.close !== undefined) s += " · " + c.close;
+    if (c.pct !== null && c.pct !== undefined) s += "（" + (Number(c.pct) > 0 ? "+" : "") + c.pct + "%）";
+    return s || "（候选信息不完整）";
+  }
+
+  function leaderInput(idx, f, label, val) {
+    var v = (val === null || val === undefined) ? "" : String(val);
+    return '<div class="field"><label>' + esc(label) + '</label>' +
+      '<input type="text" data-lf="' + idx + ':' + f + '" value="' + esc(v) + '" autocomplete="off"></div>';
+  }
+
+  function buildLeaderCards(view) {
+    leaderListEl.innerHTML = "";
+    leaderCandidates = {};
+    (view.mainlines || []).forEach(function (ml, i) {
+      var L = ml.leader;
+      var hasLeader = !!(L && L.code);
+      leaderCandidates[i] = Array.isArray(ml.c2_candidates) ? ml.c2_candidates : [];
+      var card = document.createElement("div");
+      card.className = "leader-item";
+      var html = '<h3>' + esc(ml.name) + ' <span class="muted">（' + esc(ml.code) + '）· ' + esc(ml.status) + '</span></h3>';
+      html += '<p class="leader-now">现任龙头：' + leaderSummary(L) + '</p>';
+      if (!hasLeader && ml.leader_note) html += '<p class="leader-now">无龙头说明：' + esc(ml.leader_note) + '</p>';
+      var c2 = ml.c2_candidates;
+      if (Array.isArray(c2) && c2.length > 0) {
+        html += '<div class="cand-row"><div class="cand-label">C2 候选（点选填入）：</div>';
+        c2.forEach(function (c, j) {
+          html += '<button type="button" class="cand-btn" data-act="pick" data-idx="' + i + '" data-cand="' + j + '">' + esc(candidateLabel(c)) + '</button>';
+        });
+        html += '</div>';
+      } else if (typeof c2 === "number") {
+        html += '<p class="leader-now">C2 候选：' + esc(c2) + ' 名（名单待补）</p>';
+      } else {
+        html += '<p class="leader-now">C2 候选：当日无候选名单</p>';
+      }
+      html += '<div class="leader-form">';
+      html += leaderInput(i, "code", "代码（6 位）", L ? L.code : "");
+      html += leaderInput(i, "name", "名称", L ? L.name : "");
+      html += leaderInput(i, "boards", "板数", L ? L.boards : "");
+      html += leaderInput(i, "close", "收盘价", L ? L.close : "");
+      html += leaderInput(i, "pct", "涨幅 %", L ? L.pct : "");
+      html += leaderInput(i, "status", "状态（如：确立）", L ? L.status : "");
+      html += leaderInput(i, "ruling", "裁决（如：确立）", L ? L.ruling : "");
+      html += leaderInput(i, "note", "备注", L ? L.note : "");
+      html += '</div>';
+      html += '<div class="field"><label>无龙头说明（仅删除龙头时用；新增龙头后自动清空）</label>' +
+        '<input type="text" data-lnote="' + i + '" value="' + esc(ml.leader_note || "") + '" autocomplete="off" placeholder="例如：本轮未裁，暂不立龙头"></div>';
+      html += '<div class="leader-actions">' +
+        '<button type="button" class="btn" data-act="save" data-idx="' + i + '">' + (hasLeader ? "保存龙头" : "新增龙头") + '</button>';
+      if (hasLeader) {
+        html += '<button type="button" class="btn btn-danger" data-act="del" data-idx="' + i + '">删除龙头</button>';
+      } else {
+        html += '<button type="button" class="btn" data-act="note" data-idx="' + i + '">更新无龙头说明</button>';
+      }
+      html += '</div>';
+      card.innerHTML = html;
+      leaderListEl.appendChild(card);
+    });
+  }
+
+  function refreshLeaderCards() {
+    if (!snapshot) {
+      leaderView = null;
+      leaderListEl.innerHTML = "";
+      leaderStatusEl.textContent = "快照未加载，龙头编辑区暂不可用。";
+      return;
+    }
+    var view = JSON.parse(JSON.stringify(snapshot));
+    if (correctionsDoc && correctionsDoc.edits) {
+      correctionsDoc.edits.forEach(function (e) { setPath(view, e.field, e.new); });
+    }
+    leaderView = view;
+    buildLeaderCards(view);
+    leaderStatusEl.textContent = "已加载 " + (view.mainlines || []).length + " 条主线" +
+      (correctionsDoc && correctionsDoc.edits ? "（已叠加当日 " + correctionsDoc.edits.length + " 条修正）。" : "。");
+  }
+
+  function fillLeaderForm(idx, c) {
+    function set(f, v) {
+      var input = document.querySelector('[data-lf="' + idx + ':' + f + '"]');
+      if (input) input.value = (v === null || v === undefined) ? "" : String(v);
+    }
+    set("code", c.code);
+    set("name", c.name);
+    set("boards", c.boards);
+    set("close", c.close);
+    set("pct", c.pct);
+  }
+
+  function readLeaderForm(idx) {
+    var vals = {};
+    document.querySelectorAll('[data-lf^="' + idx + ':"]').forEach(function (input) {
+      var f = input.getAttribute("data-lf").split(":")[1];
+      vals[f] = input.value.trim();
+    });
+    return vals;
+  }
+
+  function leaderViewLine(idx) {
+    if (leaderView && leaderView.mainlines && leaderView.mainlines[idx]) return leaderView.mainlines[idx];
+    return (snapshot && snapshot.mainlines && snapshot.mainlines[idx]) || null;
+  }
+
+  // 通用提交：通用表单与龙头编辑共用。edits 里每条自带 by/reason。
+  function postEdits(edits, btn) {
+    var token = tokenInput.value;
+    if (!dateInput.value) { showError("请先选择日期。"); return; }
+    if (!token) { showError("请填写管理员令牌。"); return; }
+    resultEl.className = "result";
+    resultEl.innerHTML = "";
+    submitBtn.disabled = true;
+    if (btn) btn.disabled = true;
+    statusEl.textContent = "正在提交……";
+    fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ date: dateInput.value, edits: edits })
+    })
+      .then(function (resp) {
+        return resp.json().then(function (body) {
+          return { status: resp.status, body: body };
+        });
+      })
+      .then(function (r) {
+        submitBtn.disabled = false;
+        if (btn) btn.disabled = false;
+        statusEl.textContent = "";
+        if (r.body && r.body.ok) {
+          resultEl.className = "result ok";
+          resultEl.innerHTML = "<strong>保存成功。</strong><br>修正记录已写入 GitHub，commit SHA：<br><code>" +
+            r.body.commit_sha + "</code><br>文件：" + r.body.path;
+          loadExisting(dateInput.value);
+        } else {
+          showError("保存失败（HTTP " + r.status + "）：" + ((r.body && r.body.error) || "未知错误"));
+        }
+      })
+      .catch(function (err) {
+        submitBtn.disabled = false;
+        if (btn) btn.disabled = false;
+        statusEl.textContent = "";
+        showError("请求失败：" + err.message + "。切流前公网接口尚未接通是正常状态，请确认当前访问环境。");
+      });
+  }
+
+  function saveLeader(idx, btn) {
+    var vals = readLeaderForm(idx);
+    var reason = reasonInput.value.trim();
+    var by = byInput.value.trim();
+    if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
+    if (!/^\d{6}$/.test(vals.code || "")) { showError("龙头代码须为 6 位数字。"); return; }
+    if (!vals.name) { showError("龙头名称必填。"); return; }
+    var boards = null, close = null, pct = null;
+    if (vals.boards !== "") {
+      if (!/^\d+$/.test(vals.boards)) { showError("板数须为非负整数。"); return; }
+      boards = parseInt(vals.boards, 10);
+    }
+    if (vals.close !== "") {
+      close = Number(vals.close);
+      if (isNaN(close)) { showError("收盘价须为数字。"); return; }
+    }
+    if (vals.pct !== "") {
+      pct = Number(vals.pct);
+      if (isNaN(pct)) { showError("涨幅须为数字。"); return; }
+    }
+    if (!reason) { showError("龙头编辑必须写修改原因。"); return; }
+    if (!by) { showError("请填写修改人。"); return; }
+    var ml = leaderViewLine(idx);
+    var newLeader = {
+      code: vals.code, name: vals.name, boards: boards, close: close, pct: pct,
+      status: vals.status || null, ruling: vals.ruling || null, note: vals.note || null
+    };
+    var edits = [{ field: "mainlines[" + idx + "].leader", old: (ml && ml.leader) || null, new: newLeader, by: by, reason: reason }];
+    // 设龙头时，旧的无龙头说明随之清空（展示页只在无龙头时显示它）。
+    if (ml && ml.leader_note) {
+      edits.push({ field: "mainlines[" + idx + "].leader_note", old: ml.leader_note, new: null, by: by, reason: reason });
+    }
+    postEdits(edits, btn);
+  }
+
+  function deleteLeader(idx, btn) {
+    var reason = reasonInput.value.trim();
+    var by = byInput.value.trim();
+    var noteInput = document.querySelector('[data-lnote="' + idx + '"]');
+    var note = noteInput ? noteInput.value.trim() : "";
+    if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
+    var ml = leaderViewLine(idx);
+    if (!ml || !ml.leader || !ml.leader.code) { showError("该主线当前无龙头，无需删除。"); return; }
+    if (!note) { showError("删除龙头必须写无龙头说明（写入 leader_note）。"); return; }
+    if (!reason) { showError("龙头编辑必须写修改原因。"); return; }
+    if (!by) { showError("请填写修改人。"); return; }
+    var who = ml.leader.name ? ml.leader.name + "（" + ml.leader.code + "）" : ml.leader.code;
+    if (!window.confirm("确定删除「" + ml.name + "」的龙头 " + who + " 吗？删除后该主线显示为无龙头。")) return;
+    var edits = [
+      { field: "mainlines[" + idx + "].leader", old: ml.leader, new: null, by: by, reason: reason },
+      { field: "mainlines[" + idx + "].leader_note", old: ml.leader_note || null, new: note, by: by, reason: reason }
+    ];
+    postEdits(edits, btn);
+  }
+
+  function updateLeaderNote(idx, btn) {
+    var reason = reasonInput.value.trim();
+    var by = byInput.value.trim();
+    var noteInput = document.querySelector('[data-lnote="' + idx + '"]');
+    var note = noteInput ? noteInput.value.trim() : "";
+    if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
+    var ml = leaderViewLine(idx);
+    if (!ml) { showError("该主线不存在。"); return; }
+    if (!reason) { showError("修改无龙头说明必须写修改原因。"); return; }
+    if (!by) { showError("请填写修改人。"); return; }
+    postEdits([{ field: "mainlines[" + idx + "].leader_note", old: ml.leader_note || null, new: note === "" ? null : note, by: by, reason: reason }], btn);
+  }
+
   function loadExisting(date) {
     existingStatusEl.textContent = "正在读取……";
     existingListEl.innerHTML = "";
@@ -283,24 +566,28 @@
         return resp.json();
       })
       .then(function (doc) {
+        correctionsDoc = doc;
         if (!doc || !doc.edits || doc.edits.length === 0) {
           existingStatusEl.textContent = "当日暂无修正记录。";
-          return;
+        } else {
+          existingStatusEl.textContent = "共 " + doc.edits.length + " 条修正：";
+          doc.edits.forEach(function (e) {
+            var li = document.createElement("li");
+            var fieldCode = document.createElement("code");
+            fieldCode.textContent = e.field;
+            li.appendChild(fieldCode);
+            li.appendChild(document.createTextNode(
+              "：" + displayValue(e.old) + " → " + displayValue(e.new) +
+              "（" + e.by + "，" + (e.at || "") + "，" + (e.reason || "无原因") + "）"));
+            existingListEl.appendChild(li);
+          });
         }
-        existingStatusEl.textContent = "共 " + doc.edits.length + " 条修正：";
-        doc.edits.forEach(function (e) {
-          var li = document.createElement("li");
-          var fieldCode = document.createElement("code");
-          fieldCode.textContent = e.field;
-          li.appendChild(fieldCode);
-          li.appendChild(document.createTextNode(
-            "：" + displayValue(e.old) + " → " + displayValue(e.new) +
-            "（" + e.by + "，" + (e.at || "") + "，" + (e.reason || "无原因") + "）"));
-          existingListEl.appendChild(li);
-        });
+        refreshLeaderCards();
       })
       .catch(function (err) {
+        correctionsDoc = null;
         existingStatusEl.textContent = "修正记录读取失败：" + err.message;
+        refreshLeaderCards();
       });
   }
 
@@ -308,6 +595,9 @@
     fieldSelect.disabled = true;
     fieldSelect.innerHTML = "<option value=\"\">正在加载当日快照……</option>";
     oldInput.value = "";
+    correctionsDoc = null;
+    leaderStatusEl.textContent = "正在加载当日快照……";
+    leaderListEl.innerHTML = "";
     dateStatusEl.textContent = "正在读取 " + date + " 快照……";
     fetch(DATA_BASE + "mainline-" + date + ".json")
       .then(function (resp) {
@@ -319,12 +609,14 @@
         dateStatusEl.textContent = "已加载快照：" + doc.date + "（" + (doc.weekday || "") + "），共 " +
           (doc.mainlines || []).length + " 条主线。";
         buildFieldOptions();
+        refreshLeaderCards();
       })
       .catch(function (err) {
         snapshot = null;
         dateStatusEl.textContent = err.message;
         dateStatusEl.classList.add("error");
         fieldSelect.innerHTML = "<option value=\"\">快照加载失败</option>";
+        refreshLeaderCards();
       });
     loadExisting(date);
   }
@@ -336,56 +628,39 @@
   });
 
   submitBtn.addEventListener("click", function () {
-    resultEl.className = "result";
-    resultEl.innerHTML = "";
     var date = dateInput.value;
     var field = fieldSelect.value;
     var by = byInput.value.trim();
-    var token = tokenInput.value;
     var newRaw = newInput.value;
     if (!date) { showError("请先选择日期。"); return; }
     if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
     if (!field) { showError("请先选择字段。"); return; }
     if (newRaw.trim() === "") { showError("请填写新值。"); return; }
     if (!by) { showError("请填写修改人。"); return; }
-    if (!token) { showError("请填写管理员令牌。"); return; }
     var oldVal = resolvePath(snapshot, field);
     var newVal = coerceNew(field, newRaw);
-    submitBtn.disabled = true;
-    statusEl.textContent = "正在提交……";
-    fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      },
-      body: JSON.stringify({
-        date: date,
-        edits: [{ field: field, old: oldVal === undefined ? null : oldVal, new: newVal, by: by, reason: reasonInput.value.trim() }]
-      })
-    })
-      .then(function (resp) {
-        return resp.json().then(function (body) {
-          return { status: resp.status, body: body };
-        });
-      })
-      .then(function (r) {
-        submitBtn.disabled = false;
-        statusEl.textContent = "";
-        if (r.body && r.body.ok) {
-          resultEl.className = "result ok";
-          resultEl.innerHTML = "<strong>保存成功。</strong><br>修正记录已写入 GitHub，commit SHA：<br><code>" +
-            r.body.commit_sha + "</code><br>文件：" + r.body.path;
-          loadExisting(date);
-        } else {
-          showError("保存失败（HTTP " + r.status + "）：" + ((r.body && r.body.error) || "未知错误"));
-        }
-      })
-      .catch(function (err) {
-        submitBtn.disabled = false;
-        statusEl.textContent = "";
-        showError("请求失败：" + err.message + "。切流前公网接口尚未接通是正常状态，请确认当前访问环境。");
-      });
+    postEdits([{ field: field, old: oldVal === undefined ? null : oldVal, new: newVal, by: by, reason: reasonInput.value.trim() }], submitBtn);
+  });
+
+  // 龙头编辑区：点选候选填入 / 保存龙头 / 删除龙头 / 更新无龙头说明。
+  leaderListEl.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var act = t.getAttribute("data-act");
+    if (!act) return;
+    var idx = parseInt(t.getAttribute("data-idx"), 10);
+    if (isNaN(idx)) return;
+    if (act === "pick") {
+      var candIdx = parseInt(t.getAttribute("data-cand"), 10);
+      var c = (leaderCandidates[idx] || [])[candIdx];
+      if (c) fillLeaderForm(idx, c);
+    } else if (act === "save") {
+      saveLeader(idx, t);
+    } else if (act === "del") {
+      deleteLeader(idx, t);
+    } else if (act === "note") {
+      updateLeaderNote(idx, t);
+    }
   });
 
   function showError(msg) {

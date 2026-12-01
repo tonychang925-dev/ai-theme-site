@@ -150,6 +150,56 @@
       <div id="leader-list"></div>
     </section>
 
+    <section class="form-card" id="stock-card">
+      <h2>强势股备注</h2>
+      <p class="hint">给每条主线的强势股写备注、补齐待补字段。先选主线再选股票；只提交改动过的字段；与龙头编辑、通用表单走同一接口，日期、修改人、原因与令牌见上方「提交信息」。</p>
+      <p class="status-line" id="stock-status">正在加载当日快照……</p>
+      <div class="field-row">
+        <div class="field">
+          <label for="stock-ml">主线</label>
+          <select id="stock-ml" disabled></select>
+        </div>
+        <div class="field">
+          <label for="stock-code">强势股</label>
+          <select id="stock-code" disabled></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="stock-note">备注</label>
+        <textarea id="stock-note" placeholder="例如：量能配合一般，继续观察；已确认龙头后的跟进标的"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="stock-authentic">题材是否正宗</label>
+          <input type="text" id="stock-authentic" autocomplete="off" placeholder="待补">
+        </div>
+        <div class="field">
+          <label for="stock-funds">资金</label>
+          <input type="text" id="stock-funds" autocomplete="off" placeholder="待补">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="stock-liquidity">流通性</label>
+          <input type="text" id="stock-liquidity" autocomplete="off" placeholder="待补">
+        </div>
+        <div class="field">
+          <label for="stock-technical">技术形态</label>
+          <input type="text" id="stock-technical" autocomplete="off" placeholder="待补">
+        </div>
+      </div>
+      <div class="field">
+        <label for="stock-is-new">是否次新股</label>
+        <select id="stock-is-new">
+          <option value="待补">待补</option>
+          <option value="是">是</option>
+          <option value="否">否</option>
+        </select>
+      </div>
+      <button class="btn" id="stock-save" type="button">保存强势股备注</button>
+      <p class="status-line" id="stock-save-status"></p>
+    </section>
+
     <section class="form-card">
       <h2>编辑一条修正（通用）</h2>
       <p class="hint">先选字段，旧值自动从当日快照读入；改新值后提交。同一字段同一天多次改动，以最新一次为准。日期、修改人、原因与令牌见上方「提交信息」。</p>
@@ -212,7 +262,20 @@
   var existingListEl = document.getElementById("existing-list");
   var leaderStatusEl = document.getElementById("leader-status");
   var leaderListEl = document.getElementById("leader-list");
+  var stockStatusEl = document.getElementById("stock-status");
+  var stockMlSelect = document.getElementById("stock-ml");
+  var stockCodeSelect = document.getElementById("stock-code");
+  var stockNoteInput = document.getElementById("stock-note");
+  var stockAuthenticInput = document.getElementById("stock-authentic");
+  var stockFundsInput = document.getElementById("stock-funds");
+  var stockLiquidityInput = document.getElementById("stock-liquidity");
+  var stockTechnicalInput = document.getElementById("stock-technical");
+  var stockIsNewSelect = document.getElementById("stock-is-new");
+  var stockSaveBtn = document.getElementById("stock-save");
+  var stockSaveStatusEl = document.getElementById("stock-save-status");
   var snapshot = null;
+  // stockView:快照 + 修正叠加后的视图（强势股备注区按它显示与取 old 值）。
+  var stockView = null;
   // correctionsDoc:当日修正文件（404 即 null）；leaderView:快照 + 修正叠加后
   // 的视图（龙头编辑区按它显示与取 old 值）；leaderCandidates:每条主线的
   // C2 候选名单（点选填入用，不放进 DOM 文本里解析）。
@@ -556,6 +619,141 @@
     postEdits([{ field: "mainlines[" + idx + "].leader_note", old: ml.leader_note || null, new: note === "" ? null : note, by: by, reason: reason }], btn);
   }
 
+  // ---- 强势股备注 ----
+  var STOCK_EDIT_FIELDS = ["note", "authentic", "funds", "liquidity", "technical", "is_new"];
+  var STOCK_FIELD_LABELS = { note: "备注", authentic: "题材是否正宗", funds: "资金", liquidity: "流通性", technical: "技术形态", is_new: "是否次新股" };
+
+  function stockViewLine(mlIdx) {
+    if (stockView && stockView.mainlines && stockView.mainlines[mlIdx]) return stockView.mainlines[mlIdx];
+    return (snapshot && snapshot.mainlines && snapshot.mainlines[mlIdx]) || null;
+  }
+
+  function stockLabel(s) {
+    var t = s.code + " " + (s.name || "名称待核对") + " · " + (s.boards !== null && s.boards !== undefined ? s.boards : "—") + " 板";
+    if (s.tier) t += " · " + s.tier;
+    return t;
+  }
+
+  function fillStockForm() {
+    var mlIdx = parseInt(stockMlSelect.value, 10);
+    var stIdx = parseInt(stockCodeSelect.value, 10);
+    var ml = stockViewLine(mlIdx);
+    var s = ml && Array.isArray(ml.strong_stocks) ? ml.strong_stocks[stIdx] : null;
+    if (!s) {
+      stockNoteInput.value = "";
+      stockAuthenticInput.value = "";
+      stockFundsInput.value = "";
+      stockLiquidityInput.value = "";
+      stockTechnicalInput.value = "";
+      stockIsNewSelect.value = "待补";
+      return;
+    }
+    stockNoteInput.value = s.note || "";
+    stockAuthenticInput.value = s.authentic || "";
+    stockFundsInput.value = s.funds || "";
+    stockLiquidityInput.value = s.liquidity || "";
+    stockTechnicalInput.value = s.technical || "";
+    stockIsNewSelect.value = s.is_new || "待补";
+  }
+
+  function populateStockSelect() {
+    var mlIdx = parseInt(stockMlSelect.value, 10);
+    var ml = stockViewLine(mlIdx);
+    stockCodeSelect.innerHTML = "";
+    var rows = ml && Array.isArray(ml.strong_stocks) ? ml.strong_stocks : [];
+    if (!rows.length) {
+      var opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "该主线暂无强势股数据";
+      stockCodeSelect.appendChild(opt);
+      stockCodeSelect.disabled = true;
+      stockSaveBtn.disabled = true;
+    } else {
+      rows.forEach(function (s, j) {
+        var o = document.createElement("option");
+        o.value = String(j);
+        o.textContent = stockLabel(s);
+        stockCodeSelect.appendChild(o);
+      });
+      stockCodeSelect.disabled = false;
+      stockSaveBtn.disabled = false;
+    }
+    fillStockForm();
+  }
+
+  function refreshStockEditor() {
+    if (!snapshot) {
+      stockView = null;
+      stockStatusEl.textContent = "快照未加载，强势股备注区暂不可用。";
+      stockMlSelect.innerHTML = "";
+      stockMlSelect.disabled = true;
+      stockCodeSelect.innerHTML = "";
+      stockCodeSelect.disabled = true;
+      stockSaveBtn.disabled = true;
+      return;
+    }
+    var view = JSON.parse(JSON.stringify(snapshot));
+    if (correctionsDoc && correctionsDoc.edits) {
+      correctionsDoc.edits.forEach(function (e) { setPath(view, e.field, e.new); });
+    }
+    stockView = view;
+    var prevMl = stockMlSelect.value;
+    stockMlSelect.innerHTML = "";
+    (view.mainlines || []).forEach(function (ml, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      var n = Array.isArray(ml.strong_stocks) ? ml.strong_stocks.length : 0;
+      o.textContent = ml.name + "（" + n + " 只）";
+      stockMlSelect.appendChild(o);
+    });
+    stockMlSelect.disabled = false;
+    if (prevMl !== "" && stockMlSelect.querySelector('option[value="' + prevMl + '"]')) {
+      stockMlSelect.value = prevMl;
+    }
+    stockStatusEl.textContent = "已加载 " + (view.mainlines || []).length + " 条主线" +
+      (correctionsDoc && correctionsDoc.edits ? "（已叠加当日 " + correctionsDoc.edits.length + " 条修正）。" : "。");
+    populateStockSelect();
+  }
+
+  function saveStock(btn) {
+    var mlIdx = parseInt(stockMlSelect.value, 10);
+    var stIdx = parseInt(stockCodeSelect.value, 10);
+    var by = byInput.value.trim();
+    var reason = reasonInput.value.trim();
+    if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
+    if (isNaN(mlIdx) || isNaN(stIdx)) { showError("请先选择主线与强势股。"); return; }
+    if (!by) { showError("请填写修改人。"); return; }
+    var ml = stockViewLine(mlIdx);
+    var s = ml && Array.isArray(ml.strong_stocks) ? ml.strong_stocks[stIdx] : null;
+    if (!s) { showError("该股票不存在。"); return; }
+    var vals = {
+      note: stockNoteInput.value,
+      authentic: stockAuthenticInput.value.trim(),
+      funds: stockFundsInput.value.trim(),
+      liquidity: stockLiquidityInput.value.trim(),
+      technical: stockTechnicalInput.value.trim(),
+      is_new: stockIsNewSelect.value
+    };
+    var edits = [];
+    STOCK_EDIT_FIELDS.forEach(function (f) {
+      var oldV = (s[f] === undefined || s[f] === null) ? "" : String(s[f]);
+      var newV = vals[f];
+      if (newV !== oldV) {
+        edits.push({
+          field: "mainlines[" + mlIdx + "].strong_stocks[" + stIdx + "]." + f,
+          old: s[f] === undefined ? null : s[f],
+          new: newV === "" ? null : newV,
+          by: by,
+          reason: reason
+        });
+      }
+    });
+    if (!edits.length) { showError("没有改动，无需保存。"); return; }
+    stockSaveStatusEl.textContent = "正在提交 " + edits.length + " 个字段……（保存结果见下方通用表单处）";
+    postEdits(edits, btn);
+    stockSaveStatusEl.textContent = "";
+  }
+
   function loadExisting(date) {
     existingStatusEl.textContent = "正在读取……";
     existingListEl.innerHTML = "";
@@ -583,11 +781,13 @@
           });
         }
         refreshLeaderCards();
+        refreshStockEditor();
       })
       .catch(function (err) {
         correctionsDoc = null;
         existingStatusEl.textContent = "修正记录读取失败：" + err.message;
         refreshLeaderCards();
+        refreshStockEditor();
       });
   }
 
@@ -610,6 +810,7 @@
           (doc.mainlines || []).length + " 条主线。";
         buildFieldOptions();
         refreshLeaderCards();
+        refreshStockEditor();
       })
       .catch(function (err) {
         snapshot = null;
@@ -662,6 +863,11 @@
       updateLeaderNote(idx, t);
     }
   });
+
+  // 强势股备注区：选主线 / 选股票 / 保存。
+  stockMlSelect.addEventListener("change", populateStockSelect);
+  stockCodeSelect.addEventListener("change", fillStockForm);
+  stockSaveBtn.addEventListener("click", function () { saveStock(stockSaveBtn); });
 
   function showError(msg) {
     resultEl.className = "result err";

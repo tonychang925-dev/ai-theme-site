@@ -46,6 +46,11 @@ ul.plain li { margin: 8px 0; }
 .ml-tab.active { color: #052018; background: #01e0af; border-color: #01e0af; }
 .ml-tab:focus-visible { outline: 2px solid #01e0af; outline-offset: 2px; }
 .ml-panel.hidden { display: none; }
+.tbl-wrap { overflow-x: auto; margin-top: 14px; }
+.tbl-wrap.wide table.data { min-width: 1150px; }
+tr.elig td { background: rgba(1,224,175,0.06); }
+.ov-link { background: none; border: none; padding: 0; font: inherit; color: #01e0af; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ov-link:hover { color: #fff; }
 @media (max-width: 720px) { .kv { grid-template-columns: 1fr; } .page-head h1 { font-size: 30px; } .ml-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } .ml-tab { flex: none; } }
 </style>
 </head>
@@ -164,6 +169,8 @@ ul.plain li { margin: 8px 0; }
     historyTable.querySelector('tbody').innerHTML = rows || '<tr><td colspan="2">暂无历史快照</td></tr>';
   }
 
+  // Leader as a columnar table: one row, one column per dimension.
+  // The note is the 备注 column (editable via the admin page).
   function renderLeader(ml, idx, corrected) {
     var pathBase = 'mainlines[' + idx + '].leader';
     if (ml.leader === null || ml.leader === undefined) {
@@ -171,24 +178,94 @@ ul.plain li { margin: 8px 0; }
         (ml.leader_note ? ' — ' + esc(ml.leader_note) : '') + '</p>';
     }
     var L = ml.leader;
-    var nameHtml;
+    var nameCell;
     if (L.name === null || L.name === undefined) {
       // Name unverified: show code only, never a guessed name.
-      nameHtml = '<strong>龙头：</strong>' + esc(L.code) + ' · 名称待核对' +
+      nameCell = esc(L.code) + ' · 名称待核对' +
         (corrected.has(pathBase + '.name') ? '<span class="corrected">已修正</span>' : '');
     } else {
-      nameHtml = '<strong>龙头：</strong>' + esc(L.name) + '（' + esc(L.code) + '）' +
+      nameCell = esc(L.name) +
         (corrected.has(pathBase + '.name') ? '<span class="corrected">已修正</span>' : '');
     }
-    var bits = [];
-    if (L.boards !== null && L.boards !== undefined) bits.push(esc(L.boards) + ' 板');
-    if (L.status) bits.push(esc(L.status));
-    if (L.ruling) bits.push('裁决：' + esc(L.ruling));
-    if (L.close !== null && L.close !== undefined) bits.push('收盘 ' + fmt2(L.close));
-    if (L.pct !== null && L.pct !== undefined) bits.push(fmtPct(L.pct));
-    var html = '<p class="note-line">' + nameHtml + (bits.length ? ' — ' + bits.join('，') : '') + '</p>';
-    if (L.note) html += '<p class="note-line">说明：' + esc(L.note) + '</p>';
+    var noteCell = (L.note ? esc(L.note) : '—') +
+      (corrected.has(pathBase + '.note') ? '<span class="corrected">已修正</span>' : '');
+    return '<p class="note-line"><strong>龙头：</strong></p>' +
+      '<div class="tbl-wrap"><table class="data"><thead><tr><th>序号</th><th>代码</th><th>名称</th><th class="num">连板</th><th class="num">收盘</th><th class="num">涨幅</th><th>状态</th><th>裁决</th><th>备注</th></tr></thead><tbody><tr>' +
+      '<td>1</td><td>' + esc(L.code) + '</td><td>' + nameCell + '</td>' +
+      '<td class="num">' + fmtInt(L.boards) + '</td><td class="num">' + fmt2(L.close) + '</td><td class="num">' + fmtPct(L.pct) + '</td>' +
+      '<td>' + valOrDash(L.status) + '</td><td>' + valOrDash(L.ruling) + '</td><td>' + noteCell + '</td>' +
+      '</tr></tbody></table></div>';
+  }
+
+  // Strong-stock table (columnar, one column per dimension). Rows come from
+  // ml.strong_stocks (snapshot field, populated from the CH3 product + DB pct).
+  // "待补" = not yet available from the review chain (never guessed).
+  // ELIGIBLE rows are highlighted.
+  function renderStrongStocks(ml, idx, corrected) {
+    var base = 'mainlines[' + idx + ']';
+    var head = '<p class="note-line"><strong>强势股：</strong></p>';
+    var rows = ml.strong_stocks;
+    if (!rows) return '';
+    if (!rows.length) {
+      return head + '<p class="note-line">' + esc(ml.strong_stocks_note || '本日无强势股') + '</p>';
+    }
+    var cols = ['序号', '代码', '名称', '题材是否正宗', '板块性质', '资金', '流通性', '技术形态', '是否次新股', '是否龙头', '连板', '涨幅', '路线', '层级', '状态', '备注'];
+    var html = head + '<div class="tbl-wrap wide"><table class="data"><thead><tr>' +
+      cols.map(function (c, i) {
+        return '<th' + ((i === 0 || i === 10 || i === 11) ? ' class="num"' : '') + '>' + c + '</th>';
+      }).join('') +
+      '</tr></thead><tbody>';
+    rows.forEach(function (r, j) {
+      var notePath = base + '.strong_stocks[' + j + '].note';
+      var noteCell = esc(r.note || '') + (corrected.has(notePath) ? '<span class="corrected">已修正</span>' : '');
+      var tierCell = r.tier === 'ELIGIBLE' ? '<span class="badge">ELIGIBLE</span>' : esc(r.tier);
+      html += '<tr' + (r.tier === 'ELIGIBLE' ? ' class="elig"' : '') + '>' +
+        '<td class="num">' + esc(r.seq) + '</td>' +
+        '<td>' + esc(r.code) + '</td>' +
+        '<td>' + esc(r.name) + '</td>' +
+        '<td>' + esc(r.authentic) + '</td>' +
+        '<td>' + esc(r.sector) + '</td>' +
+        '<td>' + esc(r.funds) + '</td>' +
+        '<td>' + esc(r.liquidity) + '</td>' +
+        '<td>' + esc(r.technical) + '</td>' +
+        '<td>' + esc(r.is_new) + '</td>' +
+        '<td>' + esc(r.is_leader) + '</td>' +
+        '<td class="num">' + fmtInt(r.boards) + '</td>' +
+        '<td class="num">' + fmtPct(r.pct) + '</td>' +
+        '<td>' + esc(r.routes) + '</td>' +
+        '<td>' + tierCell + '</td>' +
+        '<td>' + esc(r.status) + '</td>' +
+        '<td>' + noteCell + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="note-line">共 ' + rows.length + ' 只；ELIGIBLE 行已高亮。题材是否正宗 / 资金 / 流通性 / 技术形态 / 是否次新股暂无复盘链数据，记“待补”，不猜测。</p>';
     return html;
+  }
+
+  // Overview tab: one summary row per mainline; the name is a button that
+  // switches to that mainline's tab.
+  function renderOverview(d) {
+    var rows = d.mainlines.map(function (ml, i) {
+      var L = ml.leader;
+      var leaderCell = (L && L.code)
+        ? (L.name ? esc(L.name) + '（' + esc(L.code) + '）' : esc(L.code))
+        : '当日无龙头';
+      var boardsCell = (L && L.boards !== null && L.boards !== undefined) ? esc(L.boards) : '—';
+      var nStrong = Array.isArray(ml.strong_stocks) ? ml.strong_stocks.length : '—';
+      var nNews = Array.isArray(ml.news) ? ml.news.length : 0;
+      return '<tr><td><button type="button" class="ov-link" data-goto-ml="' + i + '">' + esc(ml.name) + '</button></td>' +
+        '<td>' + esc(ml.status) + '</td>' +
+        '<td class="num">' + fmtPct(ml.price_pct) + '</td>' +
+        '<td class="num">' + (ml.funds_yi === null || ml.funds_yi === undefined ? '—' : fmtYi(ml.funds_yi)) + '</td>' +
+        '<td>' + leaderCell + '</td>' +
+        '<td class="num">' + boardsCell + '</td>' +
+        '<td class="num">' + nStrong + '</td>' +
+        '<td class="num">' + nNews + '</td></tr>';
+    }).join('');
+    return '<div class="card"><p class="card-en">OVERVIEW · 总览</p><h3>五条主线一览</h3>' +
+      '<div class="tbl-wrap"><table class="data"><thead><tr><th>主线</th><th>状态</th><th class="num">涨幅</th><th class="num">资金（亿元）</th><th>龙头</th><th class="num">龙头连板</th><th class="num">强势股数</th><th class="num">重点新闻数</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>' +
+      '<p class="note-line">点主线名切换到该主线标签页。涨幅、资金为空表示复盘未给该读数，不猜测。</p></div>';
   }
 
   function renderMainline(ml, idx, corrected) {
@@ -228,6 +305,7 @@ ul.plain li { margin: 8px 0; }
           return '<li>' + esc(z.name) + '（' + esc(z.code) + '）' + (z.note ? ' — ' + esc(z.note) : '') + '</li>';
         }).join('') + '</ul>';
     }
+    html += renderStrongStocks(ml, idx, corrected);
     if (ml.evidence) html += '<p class="note-line">证据：' + esc(ml.evidence) + '</p>';
     if (ml.news !== null && ml.news !== undefined) {
       html += '<p class="note-line"><strong>新闻：</strong></p>' + renderNewsList(ml.news);
@@ -314,14 +392,17 @@ ul.plain li { margin: 8px 0; }
       '<div><dt>1 板</dt><dd>' + fmtInt(l.boards_1) + '</dd></div>' +
       '</dl></div></div>';
 
-    // Mainlines — one tab per mainline; only the active tab's card is shown.
+    // Mainlines — "总览" tab first (default), then one tab per mainline.
+    // Only the active tab's panel is shown.
     var tabBar = '<div class="ml-tabs" role="tablist" aria-label="主线">' +
+      '<button type="button" class="ml-tab active" data-ml-tab="ov" role="tab" aria-selected="true">总览</button>' +
       d.mainlines.map(function (ml, i) {
-        return '<button type="button" class="ml-tab' + (i === 0 ? ' active' : '') + '" data-ml-tab="' + i + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + esc(ml.name) + '</button>';
+        return '<button type="button" class="ml-tab" data-ml-tab="' + i + '" role="tab" aria-selected="false">' + esc(ml.name) + '</button>';
       }).join('') + '</div>';
-    var panels = d.mainlines.map(function (ml, i) {
-      return '<div class="ml-panel' + (i === 0 ? '' : ' hidden') + '" data-ml-panel="' + i + '" role="tabpanel">' + renderMainline(ml, i, corrected) + '</div>';
-    }).join('');
+    var panels = '<div class="ml-panel" data-ml-panel="ov" role="tabpanel">' + renderOverview(d) + '</div>' +
+      d.mainlines.map(function (ml, i) {
+        return '<div class="ml-panel hidden" data-ml-panel="' + i + '" role="tabpanel">' + renderMainline(ml, i, corrected) + '</div>';
+      }).join('');
     html += '<div class="section-head"><h2>主线</h2></div>' + tabBar + '<div style="margin-top:24px;">' + panels + '</div>';
 
     // Top-level news (items not attributable to a single mainline)
@@ -401,6 +482,16 @@ ul.plain li { margin: 8px 0; }
           p.classList.toggle('hidden', p.getAttribute('data-ml-panel') !== idx);
         });
       });
+    });
+
+    // Overview table: clicking a mainline name switches to that mainline's tab.
+    app.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.getAttribute) return;
+      var go = t.getAttribute('data-goto-ml');
+      if (go === null || go === undefined) return;
+      var btn = app.querySelector('[data-ml-tab="' + go + '"]');
+      if (btn) btn.click();
     });
   }
 

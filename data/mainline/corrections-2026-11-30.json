@@ -43,11 +43,19 @@
       "by": "Lily",
       "at": "2026-12-01T16:11:05+08:00",
       "reason": "切流后公网保存验证：字段值核对无误"
+    },
+    {
+      "field": "mainlines[0].status",
+      "old": "持续成立",
+      "new": "持续成立",
+      "by": "Lily",
+      "at": "2026-12-01T16:11:50+08:00",
+      "reason": "切流后公网保存验证：字段值核对无误"
     }
   ],
   "audit": {
     "created_by": "Lily",
-    "created_at": "2026-12-01T16:11:05+08:00",
+    "created_at": "2026-12-01T16:11:50+08:00",
     "commit": "",
     "source": "mainline-admin"
   }

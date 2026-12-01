@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>盘后复盘 — AI Theme</title>
+<meta name="description" content="AI Theme 盘后复盘：每日复盘报告原文，Mira 提交到 GitHub，任何人都可以打开核对。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.page-head { padding: 56px 0 8px; }
+.page-head h1 { font-size: 40px; line-height: 1.25; font-weight: 800; margin: 0 0 10px; color: #fff; }
+.page-head .lede { color: #aebccb; margin: 0 0 8px; }
+.page-head .src { color: #7d8ea3; font-size: 14px; margin: 4px 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 14px; }
+table.data th, table.data td { text-align: left; padding: 9px 10px; border-bottom: 1px dashed rgba(255,255,255,0.12); vertical-align: top; }
+table.data th { color: #7d8ea3; font-weight: 700; }
+table.data td { color: #e8eef0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; color: #01e0af; background: rgba(1,224,175,0.12); border: 1px solid rgba(1,224,175,0.35); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.error { color: #f59e0b; }
+@media (max-width: 720px) { .page-head h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand"><a href="../" style="color:#fff;text-decoration:none;">AI Theme<span class="brand-dot"></span></a></div>
+    <nav>
+      <a href="../">返回首页</a>
+      <a href="../mainline/">主线跟踪</a>
+      <a href="./">复盘列表</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">AI THEME · 盘后复盘</p>
+      <h1>盘后复盘</h1>
+      <p class="lede">每日盘后复盘报告原文。Mira 把 HTML 格式的报告提交到 GitHub，任何人都可以打开核对、监督检查。</p>
+      <p class="src">正文照服务正式版逐字呈现；标题、数字、裁决格均以当日报告原文为准。</p>
+    </div>
+    <div id="app" style="margin-top:32px;"><div class="sample">
+      <p class="sample-title">报告列表</p>
+      <table class="data" id="review-table">
+        <thead><tr><th>日期</th><th>标题</th><th>状态</th></tr></thead>
+        <tbody><tr><td colspan="3">正在加载……</td></tr></tbody>
+      </table>
+      <p class="sample-note">点击日期打开当日复盘报告；默认显示最新一日。</p>
+    </div></div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>本报告由我的 Muse 基于公开数据自动生成，仅作信息整理，不构成投资建议。</p>
+    <p>本报告基于公开数据，仅提供事实整理，不包含 AI Theme 正式研究结论。主线识别、周期分析、龙头研究与研究纠偏属于 AI Theme 正式服务的独立能力。</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var tbody = document.querySelector('#review-table tbody');
+  function esc(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  fetch('../data/reviews/index.json').then(function (r) {
+    if (!r.ok) throw new Error('index.json 读取失败（' + r.status + '）');
+    return r.json();
+  }).then(function (idx) {
+    var rows = (idx.dates || []).slice().sort().reverse().map(function (d) {
+      var mark = d === idx.latest ? '<span class="badge">最新</span>' : '';
+      return '<tr><td><a href="./' + esc(d) + '.html">' + esc(d) + '</a></td>' +
+        '<td><a href="./' + esc(d) + '.html">盘后复盘 · ' + esc(d) + '</a></td><td>' + mark + '</td></tr>';
+    }).join('');
+    tbody.innerHTML = rows || '<tr><td colspan="3">暂无复盘报告</td></tr>';
+  }).catch(function (err) {
+    tbody.innerHTML = '<tr><td colspan="3"><span class="error">数据加载失败：' + esc(err.message) + '</span></td></tr>';
+  });
+})();
+</script>
+</body>
+</html>

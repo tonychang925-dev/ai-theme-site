@@ -1,0 +1,1325 @@
+{
+  "breadth": {
+    "big_loss": 354,
+    "down": 3904,
+    "flat": 136,
+    "limit_down": null,
+    "limit_up": 65,
+    "limit_up_u02": 63,
+    "limit_up_c4": 71,
+    "median_pct": -1.1,
+    "total": 5573,
+    "up": 1533,
+    "up_ratio": 0.2751
+  },
+  "date": "2026-12-01",
+  "ext": {
+    "score": null,
+    "potential": -2,
+    "momentum": null,
+    "label": null
+  },
+  "ext_note": "EXT 总分与动能 NOT_COMPUTABLE（E3/E5/E6 无分）；仅势能 -2 可读。",
+  "fade_proposal": false,
+  "funds": [
+    {
+      "coverage": "229/229",
+      "net_yi": -150.15,
+      "rank": null,
+      "theme": "算力聚合"
+    },
+    {
+      "coverage": "145/145",
+      "net_yi": -135.84,
+      "rank": null,
+      "theme": "AI硬件"
+    },
+    {
+      "coverage": "141/141",
+      "net_yi": -57.0,
+      "rank": null,
+      "theme": "半导体"
+    },
+    {
+      "coverage": "73/73",
+      "net_yi": -51.33,
+      "rank": null,
+      "theme": "存储芯片"
+    },
+    {
+      "coverage": "134/134",
+      "net_yi": -15.67,
+      "rank": null,
+      "theme": "光伏"
+    }
+  ],
+  "gaps": [
+    "EXT 总分与动能 NOT_COMPUTABLE（E3/E5/E6 无分），仅势能 -2 可读",
+    "深成指 / 创业板指 / 科创50 日线未到位（MAX 2026-11-30 / 11-30 / 11-24）",
+    "CH1 U01 正式组装腿 pin 阻断（0430897cd ≠ c6a72c274 + taxpub 存档缺失），存量事项",
+    "序7 NO_ENTRY（存量）；事件/归因证据由 tday 承担",
+    "U04/U05 validate 与 M02-U01 持续性落账未跑（判定待 Tony 确认后按 §6 回填闭环执行）",
+    "机器人合并视图今晚未脚本重算，标 MISSING"
+  ],
+  "index": {
+    "csi1000": 6195.44,
+    "csi500": 6496.36,
+    "hs300": 4082.27,
+    "shanghai": {
+      "close": 3653.22,
+      "high20d": 3701.59,
+      "ma10": 3567.41,
+      "ma20": 3609.09,
+      "ma5": 3577.51,
+      "pct": -0.58
+    }
+  },
+  "ladder": {
+    "boards_1": 44,
+    "boards_2": 6,
+    "boards_3": 11,
+    "boards_4": 3,
+    "boards_5": 1,
+    "consecutive": 21,
+    "fried": 38
+  },
+  "mainlines": [
+    {
+      "c2_candidates": [
+        {
+          "code": "002261",
+          "name": "拓维信息",
+          "boards": 4,
+          "close": 27.91,
+          "pct": 10.01
+        }
+      ],
+      "code": "9055378",
+      "cycle": null,
+      "cycle_note": "复盘未给周期阶段，无法核对",
+      "evidence": "资金 -150.15 亿为全场最重流出，梯队未散（拓维信息 4 板在位）、龙头身份与强势资格俱在。",
+      "former_leader": null,
+      "funds_note": "算力 9 节点去重并集，229/229 全覆盖",
+      "funds_yi": -150.15,
+      "key": "domestic_compute",
+      "leader": {
+        "code": "002685",
+        "name": "华东重机",
+        "boards": 0,
+        "close": 7.43,
+        "pct": -10.05,
+        "ruling": "确立",
+        "status": "确立",
+        "note": "Tony 2026-11-18 Owner 裁决确立，2026-11-30 确认维持；12-01 跌停收 7.43（-10.05%），仍为正式龙头（身份确认 + ELIGIBLE，MA150 门身份豁免）。"
+      },
+      "name": "国产算力",
+      "status": "转弱观察",
+      "zhongjun": null,
+      "news": [
+        {
+          "title": "Nscale与腾讯、字节跳动约30亿美元算力合约面临美国新规审查",
+          "source": "金融时报"
+        },
+        {
+          "title": "中国大模型连续31周调用量全球第一",
+          "source": "新浪财经"
+        },
+        {
+          "title": "阶跃星辰发布新一代旗舰基座模型Step 5",
+          "source": "InfoQ"
+        },
+        {
+          "title": "英伟达扩大国家安全与出口管制合规计划",
+          "source": "新浪财经"
+        },
+        {
+          "title": "Anthropic下一代模型训练推迟至少六周至2027年1月",
+          "source": "新浪财经"
+        }
+      ],
+      "strong_stocks": [
+        {
+          "seq": 1,
+          "code": "002261",
+          "name": "拓维信息",
+          "boards": 4,
+          "pct": 10.01,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 2,
+          "code": "000158",
+          "name": "常山北明",
+          "boards": 4,
+          "pct": 10.0,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 3,
+          "code": "002685",
+          "name": "华东重机",
+          "boards": 0,
+          "pct": -10.05,
+          "sector": "深主板",
+          "is_leader": "是",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（身份）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        }
+      ],
+      "price_pct": -2.38,
+      "price_close": 2930.47,
+      "price_ma20": 2691.05
+    },
+    {
+      "c2_candidates": [
+        {
+          "code": "002197",
+          "name": "证通电子",
+          "boards": 5,
+          "close": 9.39,
+          "pct": 9.95
+        },
+        {
+          "code": "002261",
+          "name": "拓维信息",
+          "boards": 4,
+          "close": 27.91,
+          "pct": 10.01
+        },
+        {
+          "code": "605178",
+          "name": "时空科技",
+          "boards": 3,
+          "close": 58.07,
+          "pct": 10.0
+        },
+        {
+          "code": "002281",
+          "name": "光迅科技",
+          "boards": 3,
+          "close": 105.34,
+          "pct": 10.0
+        }
+      ],
+      "code": "9014001",
+      "cycle": null,
+      "cycle_note": "复盘未给周期阶段，无法核对",
+      "evidence": "资金 -135.84 亿，梯队四线最强（证通电子 5 板全场最高），龙头未确认。",
+      "former_leader": null,
+      "funds_note": "145/145，全覆盖",
+      "funds_yi": -135.84,
+      "key": "ai_hardware",
+      "leader": null,
+      "name": "AI硬件",
+      "status": "转弱观察",
+      "zhongjun": null,
+      "news": [
+        {
+          "title": "SemiAnalysis：美国11月19日对华芯片设计新规已引发台积电订单取消与冻结",
+          "source": "SemiAnalysis"
+        },
+        {
+          "title": "小鹏汽车：所有车型已搭载自研图灵芯片，不再依赖英伟达方案",
+          "source": "CNBC"
+        },
+        {
+          "title": "AMD提交规模1429.9亿美元的暂搁注册",
+          "source": "Yahoo Finance"
+        },
+        {
+          "title": "英伟达扩大国家安全与出口管制合规计划",
+          "source": "新浪财经"
+        },
+        {
+          "title": "Nscale与腾讯、字节跳动约30亿美元算力合约面临美国新规审查",
+          "source": "金融时报"
+        }
+      ],
+      "strong_stocks": [
+        {
+          "seq": 1,
+          "code": "002197",
+          "name": "证通电子",
+          "boards": 5,
+          "pct": 9.95,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 2,
+          "code": "002261",
+          "name": "拓维信息",
+          "boards": 4,
+          "pct": 10.01,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 3,
+          "code": "002281",
+          "name": "光迅科技",
+          "boards": 3,
+          "pct": 10.0,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 4,
+          "code": "605178",
+          "name": "时空科技",
+          "boards": 3,
+          "pct": 10.0,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 5,
+          "code": "603236",
+          "name": "移远通信",
+          "boards": 0,
+          "pct": 0.3,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 6,
+          "code": "603893",
+          "name": "瑞芯微",
+          "boards": 0,
+          "pct": -0.77,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 7,
+          "code": "002685",
+          "name": "华东重机",
+          "boards": 0,
+          "pct": -10.05,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "待补",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（身份）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        }
+      ],
+      "price_pct": -1.9,
+      "price_close": 2613.35,
+      "price_ma20": 2466.79,
+      "leader_note": "本轮未裁暂不立（Tony 2026-11-30）；证通电子 002197（5 板，收 9.39，+9.95%，ELIGIBLE）为 C2 候选，待 Tony 裁决。"
+    },
+    {
+      "c2_candidates": [
+        {
+          "code": "603306",
+          "name": "华懋科技",
+          "boards": 3,
+          "close": 47.93,
+          "pct": 10.01
+        },
+        {
+          "code": "603009",
+          "name": "北特科技",
+          "boards": 3,
+          "close": 54.65,
+          "pct": 10.0
+        },
+        {
+          "code": "300984",
+          "name": "金沃股份",
+          "boards": 2,
+          "close": 37.52,
+          "pct": 19.99
+        }
+      ],
+      "code": "9014636",
+      "cycle": null,
+      "cycle_note": "复盘未给周期阶段，无法核对",
+      "evidence": "梯队与身份面稳（C2 候选 3 只全 ELIGIBLE），事件半边 UNKNOWN。",
+      "former_leader": null,
+      "funds_note": "人形机器人与国内机器人资金未给头条读数；机器人合并视图今晚未脚本重算，标 MISSING，不相加",
+      "funds_yi": null,
+      "key": "robotics",
+      "leader": {
+        "code": "603030",
+        "name": "全筑股份",
+        "boards": 5,
+        "close": 3.48,
+        "pct": 10.13,
+        "ruling": "确立",
+        "status": "确立",
+        "note": "Tony 2026-11-30 裁决确立；12-01 停牌核查（10 个交易日 8 板，累计 +97.73%，上交所监管工作函），收盘/涨幅为 11-30 末值 3.48（+10.13%），5 板未变；停牌日不计入时钟。"
+      },
+      "name": "机器人",
+      "status": "继续观察",
+      "zhongjun": null,
+      "news": [
+        {
+          "title": "上交所向全筑股份下发监管工作函，五连板全筑股份12月1日起停牌",
+          "source": "观点网"
+        },
+        {
+          "title": "科技部发布《智能机器人研发伦理指引》",
+          "source": "科技部"
+        },
+        {
+          "title": "高盛：2035年全球人形机器人出货650万台，市场规模1380亿美元",
+          "source": "高盛"
+        },
+        {
+          "title": "王兴兴：当前芯片产能远远不够，未来算力需求将增数十至数百倍",
+          "source": "宇树科技"
+        },
+        {
+          "title": "全筑股份：子公司云阙智算不涉及算力租赁业务",
+          "source": "财联社"
+        }
+      ],
+      "strong_stocks": [
+        {
+          "seq": 1,
+          "code": "603306",
+          "name": "华懋科技",
+          "boards": 3,
+          "pct": 10.01,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 2,
+          "code": "603009",
+          "name": "北特科技",
+          "boards": 3,
+          "pct": 10.0,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 3,
+          "code": "300984",
+          "name": "金沃股份",
+          "boards": 2,
+          "pct": 19.99,
+          "sector": "创业板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 4 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 4,
+          "code": "002164",
+          "name": "宁波东力",
+          "boards": 0,
+          "pct": 2.24,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 5,
+          "code": "300607",
+          "name": "拓斯达",
+          "boards": 0,
+          "pct": 1.15,
+          "sector": "创业板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 6,
+          "code": "603236",
+          "name": "移远通信",
+          "boards": 0,
+          "pct": 0.3,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 7,
+          "code": "002747",
+          "name": "埃斯顿",
+          "boards": 0,
+          "pct": -1.94,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 8,
+          "code": "605488",
+          "name": "福莱新材",
+          "boards": 0,
+          "pct": -2.53,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 9,
+          "code": "002242",
+          "name": "九阳股份",
+          "boards": 0,
+          "pct": -10.01,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 10,
+          "code": "002685",
+          "name": "华东重机",
+          "boards": 0,
+          "pct": -10.05,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "待补",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（身份）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        }
+      ],
+      "price_pct": -2.56,
+      "price_close": 1993.6,
+      "price_ma20": 1964.81,
+      "price_note": "国内机器人 -1.74% 收 1,538.28（MA20 1,532.99 上，贴线）"
+    },
+    {
+      "c2_candidates": [
+        {
+          "code": "605178",
+          "name": "时空科技",
+          "boards": 3,
+          "close": 58.07,
+          "pct": 10.0
+        }
+      ],
+      "code": "9015778",
+      "cycle": null,
+      "cycle_note": "复盘未给周期阶段，无法核对",
+      "evidence": "事件证据四线最全，资金 -51.33 亿，候选时空科技 3 板 ELIGIBLE。",
+      "former_leader": null,
+      "funds_note": "73/73 全覆盖",
+      "funds_yi": -51.33,
+      "key": "memory_chip",
+      "leader": null,
+      "name": "存储芯片",
+      "status": "继续观察",
+      "zhongjun": null,
+      "news": [
+        {
+          "title": "隔夜存储链集体暴涨：希捷科技、西部数据涨超10%，美光科技涨逾6%",
+          "source": "美股"
+        },
+        {
+          "title": "SK海力士涨11.44%、三星电子涨7%，韩国综指涨6.21%",
+          "source": "韩股"
+        },
+        {
+          "title": "三星2027年智能手机生产计划暂定约2.5亿台，存储涨价下扩量偏谨慎",
+          "source": "新浪财经"
+        }
+      ],
+      "strong_stocks": [
+        {
+          "seq": 1,
+          "code": "605178",
+          "name": "时空科技",
+          "boards": 3,
+          "pct": 10.0,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 2,
+          "code": "600584",
+          "name": "长电科技",
+          "boards": 0,
+          "pct": 2.9,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "待补",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 2",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 3,
+          "code": "603893",
+          "name": "瑞芯微",
+          "boards": 0,
+          "pct": -0.77,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "待补",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 2",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 4,
+          "code": "688072",
+          "name": "拓荆科技",
+          "boards": 0,
+          "pct": -3.07,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "待补",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 2",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        }
+      ],
+      "price_pct": -1.76,
+      "price_close": 2741.09,
+      "price_ma20": 2643.6,
+      "leader_note": "本轮未裁暂不立；C2 候选时空科技 605178（3 板，收 58.07，+10.00%，ELIGIBLE），待 Tony 裁决。"
+    },
+    {
+      "c2_candidates": [
+        {
+          "code": "600641",
+          "name": "先导基电",
+          "boards": 3,
+          "close": 33.59,
+          "pct": 9.99
+        },
+        {
+          "code": "603306",
+          "name": "华懋科技",
+          "boards": 3,
+          "close": 47.93,
+          "pct": 10.01
+        },
+        {
+          "code": "603061",
+          "name": "金海通",
+          "boards": 3,
+          "close": 230.71,
+          "pct": 10.0
+        }
+      ],
+      "code": "9013944",
+      "cycle": null,
+      "cycle_note": "复盘未给周期阶段，无法核对",
+      "evidence": "资金 -57.00 亿转负，强势股广度 13 只 ELIGIBLE，价格结构未破（收盘站三线之上）。",
+      "former_leader": null,
+      "funds_note": "141/141 全覆盖",
+      "funds_yi": -57.0,
+      "key": "semiconductor",
+      "leader": null,
+      "name": "半导体",
+      "status": "持续性分歧日·转弱观察继续跟踪",
+      "zhongjun": null,
+      "news": [
+        {
+          "title": "SemiAnalysis：美国11月19日对华芯片设计新规已引发台积电订单取消与冻结",
+          "source": "SemiAnalysis"
+        },
+        {
+          "title": "多只半导体设备ETF两连板",
+          "source": "新浪财经"
+        },
+        {
+          "title": "AMD提交规模1429.9亿美元的暂搁注册",
+          "source": "Yahoo Finance"
+        },
+        {
+          "title": "英伟达扩大国家安全与出口管制合规计划",
+          "source": "新浪财经"
+        },
+        {
+          "title": "隔夜存储链集体暴涨：希捷科技、西部数据涨超10%，美光科技涨逾6%",
+          "source": "美股"
+        }
+      ],
+      "strong_stocks": [
+        {
+          "seq": 1,
+          "code": "603306",
+          "name": "华懋科技",
+          "boards": 3,
+          "pct": 10.01,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3 · MA150豁免（连板）",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 2,
+          "code": "603061",
+          "name": "金海通",
+          "boards": 3,
+          "pct": 10.0,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 3,
+          "code": "600641",
+          "name": "先导基电",
+          "boards": 3,
+          "pct": 9.99,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 4,
+          "code": "600206",
+          "name": "有研新材",
+          "boards": 0,
+          "pct": 3.08,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 5,
+          "code": "600584",
+          "name": "长电科技",
+          "boards": 0,
+          "pct": 2.9,
+          "sector": "沪主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 6,
+          "code": "688630",
+          "name": "芯碁微装",
+          "boards": 0,
+          "pct": 0.1,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 7,
+          "code": "002371",
+          "name": "北方华创",
+          "boards": 0,
+          "pct": -2.76,
+          "sector": "深主板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 8,
+          "code": "688072",
+          "name": "拓荆科技",
+          "boards": 0,
+          "pct": -3.07,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 9,
+          "code": "688012",
+          "name": "中微公司",
+          "boards": 0,
+          "pct": -3.53,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 10,
+          "code": "300604",
+          "name": "长川科技",
+          "boards": 0,
+          "pct": -4.24,
+          "sector": "创业板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 11,
+          "code": "300666",
+          "name": "江丰电子",
+          "boards": 0,
+          "pct": -5.04,
+          "sector": "创业板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 12,
+          "code": "688347",
+          "name": "华虹宏力",
+          "boards": 0,
+          "pct": -7.07,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        },
+        {
+          "seq": 13,
+          "code": "688120",
+          "name": "华海清科",
+          "boards": 0,
+          "pct": -7.48,
+          "sector": "科创板",
+          "is_leader": "否",
+          "routes": "基因",
+          "tier": "ELIGIBLE",
+          "status": "pass_count 3",
+          "authentic": "待补",
+          "funds": "待补",
+          "liquidity": "待补",
+          "technical": "待补",
+          "is_new": "待补",
+          "note": ""
+        }
+      ],
+      "price_pct": -1.9,
+      "price_close": 2313.3,
+      "price_ma5": 2135.85,
+      "price_ma10": 2113.7,
+      "price_ma20": 2158.93,
+      "leader_note": "龙头未出，中军先行是正常状态",
+      "strong_stocks_note": "半导体 12-01 已纳入强势评估（受评 141，ELIGIBLE 13 只）。"
+    }
+  ],
+  "news": [
+    {
+      "title": "11月制造业PMI微升至49.4%，高技术制造业50.9%连扩22个月",
+      "source": "国家统计局"
+    },
+    {
+      "title": "同业活期存款利率降至1.25%左右、今日起执行",
+      "source": "新浪财经"
+    },
+    {
+      "title": "巴克莱：全球股市创3月以来最大单月跌幅，AI交易退潮重塑资金流向",
+      "source": "巴克莱"
+    }
+  ],
+  "notes": [
+    "序6 已于 v2 补齐 16/16 OK（Tony 2026-12-01 裁定改线，改吃当晚留样；CDP 9223 现取通道退出复盘链）",
+    "SPS 旁注已解除：18:26 回测正常（git_sha = c6a72c274，git_dirty=false），18:15 的 failed 为 PR #544 重启完成前的瞬时状态",
+    "常山北明 000158 经 Owner 裁定 override 首次入评估即 ELIGIBLE（连板豁免）",
+    "质量门已于 2026-12-01 经 Tony 裁定退出（旧链五维评分无真源依据）；基础规则 PASS 即 ELIGIBLE（28 只）",
+    "C5 agent_review 8 只均为大阳幅度参数未裁的挂起项，待 Tony 裁参数",
+    "全筑股份 603030 12-01 停牌核查（上交所监管工作函），W2S 未评估（NO_DATA）",
+    "华东重机 002685 12-01 跌停收 7.43（-10.05%），仍为正式龙头",
+    "B1 涨停三口径并列：序3 ZT 65（收盘口径）/ U02 63（PARTIAL）/ C4 lu_total 71，不混用"
+  ],
+  "pool": {
+    "agent_review": 8,
+    "c4_in_pool": 15,
+    "c4_triggered": 23,
+    "c4_written": 8,
+    "eligible": [
+      {
+        "code": "000158",
+        "name": "常山北明",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002164",
+        "name": "宁波东力",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002197",
+        "name": "证通电子",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002242",
+        "name": "九阳股份",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002261",
+        "name": "拓维信息",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002281",
+        "name": "光迅科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002371",
+        "name": "北方华创",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002685",
+        "name": "华东重机",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "002747",
+        "name": "埃斯顿",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "300604",
+        "name": "长川科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "300607",
+        "name": "拓斯达",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "300666",
+        "name": "江丰电子",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "300984",
+        "name": "金沃股份",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "600206",
+        "name": "有研新材",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "600584",
+        "name": "长电科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "600641",
+        "name": "先导基电",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "603009",
+        "name": "北特科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "603061",
+        "name": "金海通",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "603236",
+        "name": "移远通信",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "603306",
+        "name": "华懋科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "603893",
+        "name": "瑞芯微",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "605178",
+        "name": "时空科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "605488",
+        "name": "福莱新材",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "688012",
+        "name": "中微公司",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "688072",
+        "name": "拓荆科技",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "688120",
+        "name": "华海清科",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "688347",
+        "name": "华虹宏力",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      },
+      {
+        "code": "688630",
+        "name": "芯碁微装",
+        "route": "gene",
+        "status": "ELIGIBLE"
+      }
+    ],
+    "evaluated": 750,
+    "exits": 0,
+    "fail": 720,
+    "gate_fail": null,
+    "gate_pass": null,
+    "gate_unknown": null,
+    "gate_note": "质量门已于 2026-12-01 经 Tony 裁定退出；基础规则 PASS 即 ELIGIBLE（28 只）。",
+    "in_pool": 186,
+    "ledger_rows": 187,
+    "net_new": [
+      "002242",
+      "002747",
+      "300604",
+      "300607",
+      "300666",
+      "600206",
+      "605488",
+      "688012",
+      "688072",
+      "688120",
+      "688347",
+      "688630"
+    ],
+    "pass": 28,
+    "unknown": 2,
+    "signal_only": 81
+  },
+  "schema_version": 2,
+  "source": {
+    "review": "AI Theme 2026-12-01 review v2（Julia 修正版，SHA-256 1f2ee29e7af324fb87ce190ff66f26201d6a27f9976142cc82f7f3a6e68b7661，17,913 B；正式版组装中，尚未发布）",
+    "rulings": "龙头：Tony 2026-11-18 裁决国产算力华东重机，Tony 2026-11-30 裁决机器人全筑股份；AI硬件/存储芯片/半导体本轮未裁，龙头空缺（C1 TEMPORARY_OWNER_CONFIRMATION ×2，见 manifest 第一验收点）"
+  },
+  "w2s": {
+    "candidates": 13,
+    "readiness": "READY",
+    "result": "PASS 13",
+    "pass_codes": [
+      "002565",
+      "002931",
+      "605488",
+      "002623",
+      "603703",
+      "603706",
+      "002861",
+      "002148",
+      "002579",
+      "002771",
+      "002685",
+      "301313",
+      "002463"
+    ],
+    "fail": 7,
+    "not_evaluated": 1
+  },
+  "weekday": "星期二",
+  "strong_stocks_source": "v1.5.1 base PASS 清单（28 只，ch3-strong-v1.5.1-ma150gate-20261201，ELIGIBLE 28）+ per_mainline 路线/pass_count + stock_daily_snapshot close/pct_chg（2026-12-01）；603030 停牌无 12-01 行，龙头收盘/涨幅用 11-30 末值并注明"
+}

@@ -97,21 +97,19 @@
       "code": "9055378",
       "cycle": null,
       "cycle_note": "复盘未给周期阶段，无法核对",
-      "evidence": "资金 -150.15 亿为全场最重流出，梯队未散（拓维信息 4 板在位）、龙头身份与强势资格俱在。",
-      "former_leader": null,
-      "funds_note": "算力 9 节点去重并集，229/229 全覆盖",
-      "funds_yi": -150.15,
-      "key": "domestic_compute",
-      "leader": {
+      "evidence": "资金 -150.15 亿为全场最重流出，梯队未散（拓维信息 4 板在位）；前任龙头华东重机 12-01 跌停卸任，本轮龙头空缺，拓维信息否决维持、不重议。",
+      "former_leader": {
         "code": "002685",
         "name": "华东重机",
         "boards": 0,
         "close": 7.43,
         "pct": -10.05,
-        "ruling": "确立",
-        "status": "确立",
-        "note": "Tony 2026-11-18 Owner 裁决确立，2026-11-30 确认维持；12-01 跌停收 7.43（-10.05%），仍为正式龙头（身份确认 + ELIGIBLE，MA150 门身份豁免）。"
+        "note": "Tony 2026-12-01 终裁：12-01 跌停 7.43（-10.05%），龙头卸任。"
       },
+      "funds_note": "算力 9 节点去重并集，229/229 全覆盖",
+      "funds_yi": -150.15,
+      "key": "domestic_compute",
+      "leader": null,
       "name": "国产算力",
       "status": "转弱观察",
       "zhongjun": null,
@@ -181,7 +179,7 @@
           "boards": 0,
           "pct": -10.05,
           "sector": "深主板",
-          "is_leader": "是",
+          "is_leader": "否",
           "routes": "基因",
           "tier": "ELIGIBLE",
           "status": "pass_count 3 · MA150豁免（身份）",
@@ -199,13 +197,6 @@
     },
     {
       "c2_candidates": [
-        {
-          "code": "002197",
-          "name": "证通电子",
-          "boards": 5,
-          "close": 9.39,
-          "pct": 9.95
-        },
         {
           "code": "002261",
           "name": "拓维信息",
@@ -231,12 +222,21 @@
       "code": "9014001",
       "cycle": null,
       "cycle_note": "复盘未给周期阶段，无法核对",
-      "evidence": "资金 -135.84 亿，梯队四线最强（证通电子 5 板全场最高），龙头未确认。",
+      "evidence": "资金 -135.84 亿，梯队四线最强（证通电子 5 板全场最高），龙头已确认：证通电子。",
       "former_leader": null,
       "funds_note": "145/145，全覆盖",
       "funds_yi": -135.84,
       "key": "ai_hardware",
-      "leader": null,
+      "leader": {
+        "code": "002197",
+        "name": "证通电子",
+        "boards": 5,
+        "close": 9.39,
+        "pct": 9.95,
+        "ruling": "确立",
+        "status": "确立",
+        "note": "Tony 2026-12-01 终裁：AI硬件立龙头，5板确立。"
+      },
       "name": "AI硬件",
       "status": "转弱观察",
       "zhongjun": null,
@@ -270,7 +270,7 @@
           "boards": 5,
           "pct": 9.95,
           "sector": "深主板",
-          "is_leader": "否",
+          "is_leader": "是",
           "routes": "基因",
           "tier": "ELIGIBLE",
           "status": "pass_count 4 · MA150豁免（连板）",
@@ -1088,8 +1088,10 @@
     "质量门已于 2026-12-01 经 Tony 裁定退出（旧链五维评分无真源依据）；基础规则 PASS 即 ELIGIBLE（28 只）",
     "C5 agent_review 8 只均为大阳幅度参数未裁的挂起项，待 Tony 裁参数",
     "全筑股份 603030 12-01 停牌核查（上交所监管工作函），W2S 未评估（NO_DATA）",
-    "华东重机 002685 12-01 跌停收 7.43（-10.05%），仍为正式龙头",
-    "B1 涨停三口径并列：序3 ZT 65（收盘口径）/ U02 63（PARTIAL）/ C4 lu_total 71，不混用"
+    "华东重机 002685 12-01 跌停收 7.43（-10.05%），Tony 2026-12-01 终裁龙头卸任。",
+    "B1 涨停三口径并列：序3 ZT 65（收盘口径）/ U02 63（PARTIAL）/ C4 lu_total 71，不混用",
+    "证通电子 002197 12-01 5 板一字收 9.39（+9.95%），Tony 2026-12-01 终裁 AI硬件立龙头。",
+    "上证 3605.39：连续第三个收盘站上，Tony 2026-12-01 终裁算站稳。"
   ],
   "pool": {
     "agent_review": 8,
@@ -1296,7 +1298,7 @@
   "schema_version": 2,
   "source": {
     "review": "AI Theme 2026-12-01 review v2（Julia 修正版，SHA-256 1f2ee29e7af324fb87ce190ff66f26201d6a27f9976142cc82f7f3a6e68b7661，17,913 B；正式版组装中，尚未发布）",
-    "rulings": "龙头：Tony 2026-11-18 裁决国产算力华东重机，Tony 2026-11-30 裁决机器人全筑股份；AI硬件/存储芯片/半导体本轮未裁，龙头空缺（C1 TEMPORARY_OWNER_CONFIRMATION ×2，见 manifest 第一验收点）"
+    "rulings": "龙头：Tony 2026-12-01 终裁：国产算力华东重机卸任（12-01 跌停）、AI硬件证通电子确立（5板）；机器人全筑股份（Tony 2026-11-30 裁决）维持；存储芯片/半导体本轮未裁，龙头空缺（C1 TEMPORARY_OWNER_CONFIRMATION ×2，见 manifest 第一验收点）"
   },
   "w2s": {
     "candidates": 13,

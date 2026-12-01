@@ -115,6 +115,21 @@ ul.plain li { margin: 8px 0; }
     if (c.pct !== null && c.pct !== undefined) s += '（' + fmtPct(c.pct) + '）';
     return s || '（候选信息不完整）';
   }
+  // Correction values may be whole objects (e.g. a leader object). Render
+  // them readably instead of "[object Object]": leader-like objects use the
+  // candidate one-liner plus status; anything else is compact JSON.
+  function fmtCorr(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') {
+      if (v.name && v.code) {
+        var s = fmtCandidate(v);
+        if (v.status) s += ' · ' + esc(v.status);
+        return s;
+      }
+      return esc(JSON.stringify(v));
+    }
+    return esc(v);
+  }
   // c2_candidates is one of: a list (schema v2), a count (v1, list pending),
   // or null (no candidates). A bare count renders as "N 名（名单待补）".
   function renderC2(c2) {
@@ -249,7 +264,7 @@ ul.plain li { margin: 8px 0; }
 
     if (corrections && corrections.edits && corrections.edits.length) {
       var items = corrections.edits.map(function (e) {
-        return '<li><strong>已修正</strong> ' + esc(e.field) + '：' + esc(e.old) + ' → ' + esc(e.new) +
+        return '<li><strong>已修正</strong> ' + esc(e.field) + '：' + fmtCorr(e.old) + ' → ' + fmtCorr(e.new) +
           '（' + esc(e.by || '') + '，' + esc(e.at || '') + (e.reason ? '，' + esc(e.reason) : '') + '）</li>';
       }).join('');
       corrBanner.innerHTML = '<div class="corr-banner"><h3>已修正</h3><p style="margin:0;color:#aebccb;">本页部分数值已被修正记录覆盖，快照原文保持不变。</p><ul>' + items + '</ul></div>';

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主线跟踪 · 管理员编辑 — AI Theme</title>
+<meta name="description" content="AI Theme 主线跟踪管理员编辑页：修改当日快照字段，修正记录经写接口写入 GitHub。">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../style.css">
+<style>
+.page-head { padding: 56px 0 8px; }
+.page-head h1 { font-size: 36px; line-height: 1.25; font-weight: 800; margin: 0 0 10px; color: #fff; }
+.page-head .lede { color: #aebccb; margin: 0 0 8px; }
+.admin-banner {
+  background: rgba(245,158,11,0.08);
+  border: 1px solid rgba(245,158,11,0.55);
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin: 24px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #dfe7e2;
+}
+.admin-banner strong { color: #f59e0b; font-size: 17px; }
+.admin-banner p { margin: 6px 0 0; color: #aebccb; }
+.form-card {
+  background: #101c17;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 18px;
+  padding: 30px 32px;
+  margin-top: 28px;
+}
+.form-card h2 { margin: 0 0 6px; font-size: 21px; color: #fff; font-weight: 800; text-align: left; }
+.form-card .hint { color: #7d8ea3; font-size: 14px; margin: 0 0 22px; }
+.field { margin: 18px 0; }
+.field label { display: block; font-size: 14px; font-weight: 700; color: #aebccb; margin-bottom: 8px; }
+.field label .req { color: #f59e0b; }
+.field input[type="date"],
+.field input[type="text"],
+.field input[type="password"],
+.field select,
+.field textarea {
+  width: 100%;
+  background: #060d0b;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 10px;
+  color: #f2f5f3;
+  font-size: 16px;
+  font-family: inherit;
+  padding: 12px 14px;
+  outline: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #01e0af; }
+.field textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.field input[readonly] { color: #aebccb; background: rgba(255,255,255,0.04); }
+.field .sub { color: #7d8ea3; font-size: 13px; margin: 6px 0 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.result {
+  display: none;
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.7;
+  word-break: break-all;
+}
+.result.ok { display: block; background: rgba(1,224,175,0.08); border: 1px solid rgba(1,224,175,0.5); color: #dfe7e2; }
+.result.err { display: block; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.55); color: #dfe7e2; }
+.result strong { color: #fff; }
+.result code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #01e0af; }
+.result.err code { color: #f59e0b; }
+.edits-list { margin: 14px 0 0; padding-left: 20px; color: #dfe7e2; font-size: 15px; }
+.edits-list li { margin: 8px 0; }
+.edits-list code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #01e0af; }
+.status-line { color: #7d8ea3; font-size: 14px; margin: 18px 0 0; }
+.status-line.error { color: #f59e0b; }
+@media (max-width: 720px) { .field-row { grid-template-columns: 1fr; } .form-card { padding: 22px 18px; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand"><a href="../" style="color:#fff;text-decoration:none;">AI Theme<span class="brand-dot"></span></a></div>
+    <nav>
+      <a href="./">返回主线跟踪</a>
+      <a href="../">返回首页</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">AI THEME · 主线跟踪</p>
+      <h1>管理员编辑</h1>
+      <p class="lede">修改当日主线跟踪快照的字段。每次保存写入一条修正记录（GitHub 留痕），展示页叠加显示，Mac 端定时拉回。</p>
+    </div>
+
+    <div class="admin-banner">
+      <strong>仅管理员</strong>
+      <p>本页不走会员 48 位 key，保存时需输入管理员令牌。令牌只放进当次请求的请求头，不存在浏览器本地。</p>
+      <p>切流前接口仅 VPS 本地可用，公网联通待 step 7 切流后生效。</p>
+    </div>
+
+    <section class="form-card">
+      <h2>编辑一条修正</h2>
+      <p class="hint">先选日期与字段，旧值自动从当日快照读入；改新值、填原因后提交。同一字段同一天多次改动，以最新一次为准。</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="date">日期 <span class="req">*</span></label>
+          <input type="date" id="date" value="2026-11-30">
+          <p class="sub" id="date-status">正在读取最新快照日期……</p>
+        </div>
+        <div class="field">
+          <label for="by">修改人 <span class="req">*</span></label>
+          <input type="text" id="by" value="Tony" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="field">字段 <span class="req">*</span></label>
+        <select id="field" disabled>
+          <option value="">正在加载当日快照……</option>
+        </select>
+        <p class="sub">只可改白名单字段：主线状态 / 周期 / 龙头 / 资金、资金池、EXT 评分、备注与待核对项；不接受新增字段，不改日期与数据来源。</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="old">旧值（快照原文，自动填入）</label>
+          <input type="text" id="old" readonly placeholder="选择字段后自动填入">
+        </div>
+        <div class="field">
+          <label for="new">新值 <span class="req">*</span></label>
+          <input type="text" id="new" autocomplete="off" placeholder="输入修正后的值；数字字段填数字，清空填 null">
+          <p class="sub">数字字段（如资金、涨幅、评分）填数字即可；想把字段清空填 <code>null</code>。</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reason">修改原因</label>
+        <textarea id="reason" placeholder="例如：名称核实；龙头裁决更新"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="token">管理员令牌 <span class="req">*</span></label>
+        <input type="password" id="token" autocomplete="off" placeholder="输入管理员令牌（仅用于本次提交，不保存）">
+        <p class="sub">令牌只放进本次请求的 Authorization 请求头，不写入浏览器本地存储，离开页面即消失。</p>
+      </div>
+
+      <button class="btn" id="submit" type="button">保存修正</button>
+      <p class="status-line" id="status"></p>
+      <div class="result" id="result"></div>
+    </section>
+
+    <section class="form-card" id="existing-card">
+      <h2>当日已有修正</h2>
+      <p class="hint">下面是该日期修正文件里的全部记录（按提交顺序）。</p>
+      <p class="status-line" id="existing-status">正在读取……</p>
+      <ul class="edits-list" id="existing-list"></ul>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>AI Theme · 主线跟踪管理员编辑页（不公开收录）</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var API_URL = "https://api.aitheme.io/admin/mainline-correction";
+  var DATA_BASE = "../data/mainline/";
+  var dateInput = document.getElementById("date");
+  var byInput = document.getElementById("by");
+  var fieldSelect = document.getElementById("field");
+  var oldInput = document.getElementById("old");
+  var newInput = document.getElementById("new");
+  var reasonInput = document.getElementById("reason");
+  var tokenInput = document.getElementById("token");
+  var submitBtn = document.getElementById("submit");
+  var statusEl = document.getElementById("status");
+  var resultEl = document.getElementById("result");
+  var dateStatusEl = document.getElementById("date-status");
+  var existingStatusEl = document.getElementById("existing-status");
+  var existingListEl = document.getElementById("existing-list");
+  var snapshot = null;
+
+  var POOL_FIELDS = ["c4_triggered", "c4_written", "c4_in_pool", "evaluated",
+    "pass", "fail", "unknown", "gate_pass", "gate_fail", "gate_unknown",
+    "exits", "in_pool", "ledger_rows", "agent_review"];
+  var EXT_FIELDS = ["score", "potential", "momentum", "label"];
+  var LEADER_FIELDS = ["code", "name", "boards", "status", "ruling", "note", "close", "pct"];
+
+  function displayValue(v) {
+    if (v === null || v === undefined) return "（空）";
+    if (typeof v === "object") return JSON.stringify(v);
+    return String(v);
+  }
+
+  function resolvePath(obj, path) {
+    var parts = path.replace(/\]/g, "").split(/\.|\[/);
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur === null || cur === undefined) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  function isNumericField(field) {
+    if (/^mainlines\[\d+\]\.funds_yi$/.test(field)) return true;
+    if (/^mainlines\[\d+\]\.leader\.(boards|close|pct)$/.test(field)) return true;
+    if (/^ext\.(score|potential|momentum)$/.test(field)) return true;
+    if (/^pool\./.test(field)) return true;
+    return false;
+  }
+
+  function coerceNew(field, raw) {
+    var text = raw.trim();
+    if (text === "null") return null;
+    if (isNumericField(field)) {
+      var n = Number(text);
+      if (text !== "" && !isNaN(n)) return n;
+    }
+    return raw;
+  }
+
+  function buildFieldOptions() {
+    fieldSelect.innerHTML = "";
+    function addGroup(label, items) {
+      var group = document.createElement("optgroup");
+      group.label = label;
+      items.forEach(function (item) {
+        var opt = document.createElement("option");
+        opt.value = item.value;
+        opt.textContent = item.label;
+        group.appendChild(opt);
+      });
+      fieldSelect.appendChild(group);
+    }
+    (snapshot.mainlines || []).forEach(function (ml, i) {
+      var items = [
+        { value: "mainlines[" + i + "].status", label: "状态 status" },
+        { value: "mainlines[" + i + "].cycle", label: "周期阶段 cycle" },
+        { value: "mainlines[" + i + "].funds_yi", label: "资金（亿元） funds_yi" },
+        { value: "mainlines[" + i + "].note", label: "备注 note" }
+      ];
+      LEADER_FIELDS.forEach(function (f) {
+        items.push({ value: "mainlines[" + i + "].leader." + f, label: "龙头 leader." + f });
+      });
+      addGroup("主线 " + (i + 1) + " · " + ml.name + "（" + ml.key + "）", items);
+    });
+    addGroup("资金池 pool", POOL_FIELDS.map(function (f) {
+      return { value: "pool." + f, label: "pool." + f };
+    }));
+    addGroup("EXT 评分 ext", EXT_FIELDS.map(function (f) {
+      return { value: "ext." + f, label: "ext." + f };
+    }));
+    addGroup("备注 notes", (snapshot.notes || []).map(function (n, i) {
+      return { value: "notes[" + i + "]", label: "notes[" + i + "]" };
+    }));
+    addGroup("待核对 gaps", (snapshot.gaps || []).map(function (g, i) {
+      return { value: "gaps[" + i + "]", label: "gaps[" + i + "]" };
+    }));
+    fieldSelect.disabled = false;
+    fillOld();
+  }
+
+  function fillOld() {
+    var field = fieldSelect.value;
+    if (!field || !snapshot) { oldInput.value = ""; return; }
+    oldInput.value = displayValue(resolvePath(snapshot, field));
+  }
+
+  function loadExisting(date) {
+    existingStatusEl.textContent = "正在读取……";
+    existingListEl.innerHTML = "";
+    fetch(DATA_BASE + "corrections-" + date + ".json")
+      .then(function (resp) {
+        if (resp.status === 404) return null;
+        if (!resp.ok) throw new Error("读取失败（HTTP " + resp.status + "）");
+        return resp.json();
+      })
+      .then(function (doc) {
+        if (!doc || !doc.edits || doc.edits.length === 0) {
+          existingStatusEl.textContent = "当日暂无修正记录。";
+          return;
+        }
+        existingStatusEl.textContent = "共 " + doc.edits.length + " 条修正：";
+        doc.edits.forEach(function (e) {
+          var li = document.createElement("li");
+          var fieldCode = document.createElement("code");
+          fieldCode.textContent = e.field;
+          li.appendChild(fieldCode);
+          li.appendChild(document.createTextNode(
+            "：" + displayValue(e.old) + " → " + displayValue(e.new) +
+            "（" + e.by + "，" + (e.at || "") + "，" + (e.reason || "无原因") + "）"));
+          existingListEl.appendChild(li);
+        });
+      })
+      .catch(function (err) {
+        existingStatusEl.textContent = "修正记录读取失败：" + err.message;
+      });
+  }
+
+  function loadSnapshot(date) {
+    fieldSelect.disabled = true;
+    fieldSelect.innerHTML = "<option value=\"\">正在加载当日快照……</option>";
+    oldInput.value = "";
+    dateStatusEl.textContent = "正在读取 " + date + " 快照……";
+    fetch(DATA_BASE + "mainline-" + date + ".json")
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("当日快照不存在（HTTP " + resp.status + "），请换一个日期。");
+        return resp.json();
+      })
+      .then(function (doc) {
+        snapshot = doc;
+        dateStatusEl.textContent = "已加载快照：" + doc.date + "（" + (doc.weekday || "") + "），共 " +
+          (doc.mainlines || []).length + " 条主线。";
+        buildFieldOptions();
+      })
+      .catch(function (err) {
+        snapshot = null;
+        dateStatusEl.textContent = err.message;
+        dateStatusEl.classList.add("error");
+        fieldSelect.innerHTML = "<option value=\"\">快照加载失败</option>";
+      });
+    loadExisting(date);
+  }
+
+  fieldSelect.addEventListener("change", fillOld);
+  dateInput.addEventListener("change", function () {
+    dateStatusEl.classList.remove("error");
+    if (dateInput.value) loadSnapshot(dateInput.value);
+  });
+
+  submitBtn.addEventListener("click", function () {
+    resultEl.className = "result";
+    resultEl.innerHTML = "";
+    var date = dateInput.value;
+    var field = fieldSelect.value;
+    var by = byInput.value.trim();
+    var token = tokenInput.value;
+    var newRaw = newInput.value;
+    if (!date) { showError("请先选择日期。"); return; }
+    if (!snapshot) { showError("当日快照未加载，无法提交。"); return; }
+    if (!field) { showError("请先选择字段。"); return; }
+    if (newRaw.trim() === "") { showError("请填写新值。"); return; }
+    if (!by) { showError("请填写修改人。"); return; }
+    if (!token) { showError("请填写管理员令牌。"); return; }
+    var oldVal = resolvePath(snapshot, field);
+    var newVal = coerceNew(field, newRaw);
+    submitBtn.disabled = true;
+    statusEl.textContent = "正在提交……";
+    fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        date: date,
+        edits: [{ field: field, old: oldVal === undefined ? null : oldVal, new: newVal, by: by, reason: reasonInput.value.trim() }]
+      })
+    })
+      .then(function (resp) {
+        return resp.json().then(function (body) {
+          return { status: resp.status, body: body };
+        });
+      })
+      .then(function (r) {
+        submitBtn.disabled = false;
+        statusEl.textContent = "";
+        if (r.body && r.body.ok) {
+          resultEl.className = "result ok";
+          resultEl.innerHTML = "<strong>保存成功。</strong><br>修正记录已写入 GitHub，commit SHA：<br><code>" +
+            r.body.commit_sha + "</code><br>文件：" + r.body.path;
+          loadExisting(date);
+        } else {
+          showError("保存失败（HTTP " + r.status + "）：" + ((r.body && r.body.error) || "未知错误"));
+        }
+      })
+      .catch(function (err) {
+        submitBtn.disabled = false;
+        statusEl.textContent = "";
+        showError("请求失败：" + err.message + "。切流前公网接口尚未接通是正常状态，请确认当前访问环境。");
+      });
+  });
+
+  function showError(msg) {
+    resultEl.className = "result err";
+    resultEl.textContent = msg;
+  }
+
+  // Default date: latest from index.json, fallback to the input default.
+  fetch(DATA_BASE + "index.json")
+    .then(function (resp) { return resp.ok ? resp.json() : null; })
+    .then(function (idx) {
+      if (idx && idx.latest) dateInput.value = idx.latest;
+      loadSnapshot(dateInput.value);
+    })
+    .catch(function () { loadSnapshot(dateInput.value); });
+})();
+</script>
+</body>
+</html>

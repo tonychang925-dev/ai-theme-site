@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主线跟踪 — AI Theme</title>
+<meta name="description" content="AI Theme 主线跟踪：每日主线、资金、龙头与强势股池的事实整理，数据来自当日快照 JSON。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.page-head { padding: 56px 0 8px; }
+.page-head h1 { font-size: 40px; line-height: 1.25; font-weight: 800; margin: 0 0 10px; color: #fff; }
+.page-head .lede { color: #aebccb; margin: 0 0 8px; }
+.page-head .src { color: #7d8ea3; font-size: 14px; margin: 4px 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 14px; }
+table.data th, table.data td { text-align: left; padding: 9px 10px; border-bottom: 1px dashed rgba(255,255,255,0.12); vertical-align: top; }
+table.data th { color: #7d8ea3; font-weight: 700; }
+table.data td { color: #e8eef0; }
+table.data td.num, table.data th.num { text-align: right; }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; color: #01e0af; background: rgba(1,224,175,0.12); border: 1px solid rgba(1,224,175,0.35); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.warn { color: #f59e0b; background: rgba(245,158,11,0.10); border-color: rgba(245,158,11,0.4); }
+.corrected { color: #f59e0b; font-size: 13px; font-weight: 700; margin-left: 6px; }
+.corr-banner { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.45); border-radius: 14px; padding: 18px 22px; margin: 24px 0 0; font-size: 15px; }
+.corr-banner h3 { margin: 0 0 8px; color: #fff; font-size: 18px; }
+.corr-banner ul { margin: 8px 0 0; padding-left: 20px; color: #dfe7e2; }
+.corr-banner li { margin: 6px 0; }
+.ml-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ml-head h3 { margin: 0; }
+.ml-code { color: #7d8ea3; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+.kv { margin: 14px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed rgba(255,255,255,0.12); padding-bottom: 8px; font-size: 15px; }
+.kv dt { color: #7d8ea3; }
+.kv dd { margin: 0; font-weight: 700; color: #fff; text-align: right; }
+.sub { color: #7d8ea3; font-size: 14px; margin: 14px 0 0; }
+.note-line { color: #aebccb; font-size: 15px; margin: 10px 0 0; }
+.note-line strong { color: #fff; }
+ul.plain { margin: 14px 0 0; padding-left: 20px; color: #dfe7e2; }
+ul.plain li { margin: 8px 0; }
+.section-head { margin-top: 56px; }
+.section-head h2 { text-align: left; font-size: 28px; }
+.error { color: #f59e0b; }
+@media (max-width: 720px) { .kv { grid-template-columns: 1fr; } .page-head h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand"><a href="../" style="color:#fff;text-decoration:none;">AI Theme<span class="brand-dot"></span></a></div>
+    <nav>
+      <a href="../">返回首页</a>
+      <a href="../#daily">每日报告</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">AI THEME · 主线跟踪</p>
+      <h1>主线跟踪</h1>
+      <p class="lede" id="page-date">正在加载当日快照……</p>
+      <p class="src" id="page-source"></p>
+    </div>
+    <div id="corr-banner"></div>
+    <div id="app"><p class="sub">正在加载数据……</p></div>
+
+    <div class="section-head"><h2>历史</h2></div>
+    <div class="sample">
+      <p class="sample-title">历史快照</p>
+      <table class="data" id="history-table">
+        <thead><tr><th>日期</th><th>状态</th></tr></thead>
+        <tbody><tr><td colspan="2">正在加载……</td></tr></tbody>
+      </table>
+      <p class="sample-note">点击日期查看当日快照；默认显示最新一日。</p>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>本报告由我的 Muse 基于公开数据自动生成，仅作信息整理，不构成投资建议。</p>
+    <p>本报告基于公开数据，仅提供事实整理，不包含 AI Theme 正式研究结论。主线识别、周期分析、龙头研究与研究纠偏属于 AI Theme 正式服务的独立能力。</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var pageDate = document.getElementById('page-date');
+  var pageSource = document.getElementById('page-source');
+  var corrBanner = document.getElementById('corr-banner');
+  var historyTable = document.getElementById('history-table');
+
+  function esc(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt2(v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(2); }
+  function fmtInt(v) { return (v === null || v === undefined) ? '—' : String(v); }
+  function fmtPct(v) { return (v === null || v === undefined) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(2) + '%'; }
+  function fmtYi(v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(2) + ' 亿'; }
+  function valOrDash(v) { return (v === null || v === undefined || v === '') ? '—' : esc(v); }
+
+  // Set a value by a dotted path such as mainlines[0].status, pool.exits, notes[2], ext.score.
+  function setPath(obj, field, value) {
+    var parts = field.replace(/\[(\d+)\]/g, '.$1').split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (cur === null || cur === undefined) return false;
+      cur = cur[parts[i]];
+    }
+    if (cur === null || cur === undefined) return false;
+    cur[parts[parts.length - 1]] = value;
+    return true;
+  }
+
+  function renderHistory(idx, currentDate) {
+    var rows = (idx.dates || []).slice().sort().reverse().map(function (d) {
+      var mark = d === currentDate ? '<span class="badge">最新</span>' : '';
+      return '<tr><td><a href="?date=' + esc(d) + '">' + esc(d) + '</a></td><td>' + mark + '</td></tr>';
+    }).join('');
+    historyTable.querySelector('tbody').innerHTML = rows || '<tr><td colspan="2">暂无历史快照</td></tr>';
+  }
+
+  function renderLeader(ml, idx, corrected) {
+    var pathBase = 'mainlines[' + idx + '].leader';
+    if (ml.leader === null || ml.leader === undefined) {
+      return '<p class="note-line"><strong>龙头：</strong>当日无龙头' +
+        (ml.leader_note ? ' — ' + esc(ml.leader_note) : '') + '</p>';
+    }
+    var L = ml.leader;
+    var nameHtml;
+    if (L.name === null || L.name === undefined) {
+      // Name unverified: show code only, never a guessed name.
+      nameHtml = '<strong>龙头：</strong>' + esc(L.code) + ' · 名称待核对' +
+        (corrected.has(pathBase + '.name') ? '<span class="corrected">已修正</span>' : '');
+    } else {
+      nameHtml = '<strong>龙头：</strong>' + esc(L.name) + '（' + esc(L.code) + '）' +
+        (corrected.has(pathBase + '.name') ? '<span class="corrected">已修正</span>' : '');
+    }
+    var bits = [];
+    if (L.boards !== null && L.boards !== undefined) bits.push(esc(L.boards) + ' 板');
+    if (L.status) bits.push(esc(L.status));
+    if (L.ruling) bits.push('裁决：' + esc(L.ruling));
+    if (L.close !== null && L.close !== undefined) bits.push('收盘 ' + fmt2(L.close));
+    if (L.pct !== null && L.pct !== undefined) bits.push(fmtPct(L.pct));
+    var html = '<p class="note-line">' + nameHtml + (bits.length ? ' — ' + bits.join('，') : '') + '</p>';
+    if (L.note) html += '<p class="note-line">说明：' + esc(L.note) + '</p>';
+    return html;
+  }
+
+  function renderMainline(ml, idx, corrected) {
+    var base = 'mainlines[' + idx + ']';
+    var cm = function (p) { return corrected.has(base + p) ? '<span class="corrected">已修正</span>' : ''; };
+    var html = '<div class="card"><div class="ml-head"><h3>' + esc(ml.name) + '</h3>' +
+      '<span class="ml-code">' + esc(ml.code) + '</span>' +
+      '<span class="badge">' + esc(ml.status) + '</span>' + cm('.status') + '</div>';
+    html += '<dl class="kv">';
+    html += '<div><dt>周期阶段</dt><dd>' + (ml.cycle === null || ml.cycle === undefined ? '未给' : esc(ml.cycle)) + '</dd></div>';
+    html += '<div><dt>资金</dt><dd>' + (ml.funds_yi === null || ml.funds_yi === undefined ? '—' : fmtYi(ml.funds_yi)) + '</dd></div>';
+    if (ml.price_pct !== null && ml.price_pct !== undefined) {
+      html += '<div><dt>题材涨幅</dt><dd>' + fmtPct(ml.price_pct) + '</dd></div>';
+    }
+    if (ml.price_close !== null && ml.price_close !== undefined) {
+      html += '<div><dt>题材收盘</dt><dd>' + fmt2(ml.price_close) + '</dd></div>';
+    }
+    if (ml.price_ma5 !== null && ml.price_ma5 !== undefined) html += '<div><dt>题材 MA5</dt><dd>' + fmt2(ml.price_ma5) + '</dd></div>';
+    if (ml.price_ma10 !== null && ml.price_ma10 !== undefined) html += '<div><dt>题材 MA10</dt><dd>' + fmt2(ml.price_ma10) + '</dd></div>';
+    if (ml.price_ma20 !== null && ml.price_ma20 !== undefined) html += '<div><dt>题材 MA20</dt><dd>' + fmt2(ml.price_ma20) + '</dd></div>';
+    if (ml.c2_candidates !== null && ml.c2_candidates !== undefined) {
+      html += '<div><dt>C2 候选数</dt><dd>' + esc(ml.c2_candidates) + '</dd></div>';
+    }
+    html += '</dl>';
+    if (ml.cycle_note) html += '<p class="note-line">周期：' + esc(ml.cycle_note) + '</p>';
+    if (ml.funds_note) html += '<p class="note-line">资金口径：' + esc(ml.funds_note) + '</p>';
+    if (ml.price_note) html += '<p class="note-line">价格：' + esc(ml.price_note) + '</p>';
+    if (ml.c2_note) html += '<p class="note-line">C2：' + esc(ml.c2_note) + '</p>';
+    html += renderLeader(ml, idx, corrected);
+    if (ml.former_leader) {
+      var f = ml.former_leader;
+      html += '<p class="note-line"><strong>前任龙头：</strong>' + esc(f.name) + '（' + esc(f.code) + '）' +
+        (f.status ? ' · ' + esc(f.status) : '') + '</p>';
+      if (f.note) html += '<p class="note-line">说明：' + esc(f.note) + '</p>';
+    }
+    if (ml.zhongjun && ml.zhongjun.length) {
+      html += '<p class="note-line"><strong>中军：</strong></p><ul class="plain">' +
+        ml.zhongjun.map(function (z) {
+          return '<li>' + esc(z.name) + '（' + esc(z.code) + '）' + (z.note ? ' — ' + esc(z.note) : '') + '</li>';
+        }).join('') + '</ul>';
+    }
+    if (ml.evidence) html += '<p class="note-line">证据：' + esc(ml.evidence) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function render(data, corrections, corrected) {
+    var d = data;
+    pageDate.textContent = d.date + ' ' + (d.weekday || '');
+    pageSource.textContent = '来源：' + (d.source && d.source.review ? d.source.review : '') +
+      (d.source && d.source.rulings ? '；' + d.source.rulings : '');
+
+    if (corrections && corrections.edits && corrections.edits.length) {
+      var items = corrections.edits.map(function (e) {
+        return '<li><strong>已修正</strong> ' + esc(e.field) + '：' + esc(e.old) + ' → ' + esc(e.new) +
+          '（' + esc(e.by || '') + '，' + esc(e.at || '') + (e.reason ? '，' + esc(e.reason) : '') + '）</li>';
+      }).join('');
+      corrBanner.innerHTML = '<div class="corr-banner"><h3>已修正</h3><p style="margin:0;color:#aebccb;">本页部分数值已被修正记录覆盖，快照原文保持不变。</p><ul>' + items + '</ul></div>';
+    }
+
+    var html = '';
+    // EXT card
+    html += '<div class="grid two" style="margin-top:32px;"><div class="card">' +
+      '<p class="card-en">EXT · 情绪评分</p>' +
+      '<p class="bignum">' + esc(d.ext.score) + '</p>' +
+      '<h3>' + esc(d.ext.label) + '</h3>' +
+      '<p>势能 ' + esc(d.ext.potential) + ' / 动能 ' + esc(d.ext.momentum) + '</p>' +
+      '<p class="card-line">势能分 + 动能分 = 情绪总分（分项与总分均来自快照）。</p></div>';
+
+    // Index card
+    var sh = d.index.shanghai;
+    html += '<div class="card"><p class="card-en">INDEX · 指数</p><h3>上证指数 ' + fmt2(sh.close) + '（' + fmtPct(sh.pct) + '）</h3>' +
+      '<dl class="kv">' +
+      '<div><dt>MA5</dt><dd>' + fmt2(sh.ma5) + '</dd></div>' +
+      '<div><dt>MA10</dt><dd>' + fmt2(sh.ma10) + '</dd></div>' +
+      '<div><dt>MA20</dt><dd>' + fmt2(sh.ma20) + '</dd></div>' +
+      '<div><dt>20 日高点</dt><dd>' + fmt2(sh.high20d) + '</dd></div>' +
+      '<div><dt>沪深 300</dt><dd>' + fmt2(d.index.hs300) + '</dd></div>' +
+      '<div><dt>中证 500</dt><dd>' + fmt2(d.index.csi500) + '</dd></div>' +
+      '<div><dt>中证 1000</dt><dd>' + fmt2(d.index.csi1000) + '</dd></div>' +
+      '</dl></div></div>';
+
+    // Breadth + ladder
+    var b = d.breadth, l = d.ladder;
+    html += '<div class="grid two"><div class="card"><p class="card-en">BREADTH · 涨跌分布</p><h3>上涨 ' + fmtInt(b.up) + ' 只 / 下跌 ' + fmtInt(b.down) + ' 只</h3>' +
+      '<dl class="kv">' +
+      '<div><dt>个股总数</dt><dd>' + fmtInt(b.total) + '</dd></div>' +
+      '<div><dt>平盘</dt><dd>' + fmtInt(b.flat) + '</dd></div>' +
+      '<div><dt>上涨占比</dt><dd>' + (b.up_ratio * 100).toFixed(2) + '%</dd></div>' +
+      '<div><dt>中位数涨幅</dt><dd>' + fmtPct(b.median_pct) + '</dd></div>' +
+      '<div><dt>涨停</dt><dd>' + fmtInt(b.limit_up) + ' 只</dd></div>' +
+      '<div><dt>跌停</dt><dd>' + fmtInt(b.limit_down) + ' 只</dd></div>' +
+      '<div><dt>跌幅超 9%</dt><dd>' + fmtInt(b.big_loss) + ' 只</dd></div>' +
+      (b.limit_up_u02 !== null && b.limit_up_u02 !== undefined ? '<div><dt>涨停（U02 口径）</dt><dd>' + fmtInt(b.limit_up_u02) + ' 只</dd></div>' : '') +
+      '</dl></div>';
+    html += '<div class="card"><p class="card-en">LADDER · 连板梯队</p><h3>连板 ' + fmtInt(l.consecutive) + ' 只 · 炸板 ' + fmtInt(l.fried) + ' 只</h3>' +
+      '<dl class="kv">' +
+      '<div><dt>5 板</dt><dd>' + fmtInt(l.boards_5) + '</dd></div>' +
+      '<div><dt>4 板</dt><dd>' + fmtInt(l.boards_4) + '</dd></div>' +
+      '<div><dt>3 板</dt><dd>' + fmtInt(l.boards_3) + '</dd></div>' +
+      '<div><dt>2 板</dt><dd>' + fmtInt(l.boards_2) + '</dd></div>' +
+      '<div><dt>1 板</dt><dd>' + fmtInt(l.boards_1) + '</dd></div>' +
+      '</dl></div></div>';
+
+    // Mainlines
+    html += '<div class="section-head"><h2>主线</h2></div><div class="grid" style="margin-top:24px;">' +
+      d.mainlines.map(function (ml, i) { return renderMainline(ml, i, corrected); }).join('') + '</div>';
+
+    // Funds table
+    html += '<div class="section-head"><h2>资金</h2></div><div class="sample">' +
+      '<p class="sample-title">题材资金净流入（亿元）</p>' +
+      '<table class="data"><thead><tr><th>题材</th><th class="num">净流入（亿）</th><th>覆盖</th><th>排名</th></tr></thead><tbody>' +
+      d.funds.map(function (f) {
+        return '<tr><td>' + esc(f.theme) + '</td><td class="num">' + fmt2(f.net_yi) + '</td><td>' + esc(f.coverage) + '</td><td>' +
+          (f.rank === null || f.rank === undefined ? '—' : '第 ' + esc(f.rank) + ' 名') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="sample-note">金额单位均为亿元；排名只有复盘明说的第 1 名才填数字，其余为空。</p></div>';
+
+    // Pool
+    var p = d.pool;
+    html += '<div class="section-head"><h2>强势股池</h2></div><div class="grid two">' +
+      '<div class="card"><p class="card-en">POOL · 池内概况</p><h3>在池 ' + fmtInt(p.in_pool) + ' 只 · 账本 ' + fmtInt(p.ledger_rows) + ' 行</h3>' +
+      '<dl class="kv">' +
+      '<div><dt>C4 触发</dt><dd>' + fmtInt(p.c4_triggered) + '</dd></div>' +
+      '<div><dt>C4 已写</dt><dd>' + fmtInt(p.c4_written) + '</dd></div>' +
+      '<div><dt>C4 在池</dt><dd>' + fmtInt(p.c4_in_pool) + '</dd></div>' +
+      '<div><dt>已评估</dt><dd>' + fmtInt(p.evaluated) + '</dd></div>' +
+      '<div><dt>通过 / 未通过 / 未知</dt><dd>' + fmtInt(p.pass) + ' / ' + fmtInt(p.fail) + ' / ' + fmtInt(p.unknown) + '</dd></div>' +
+      '<div><dt>门通过 / 未通过 / 未知</dt><dd>' + fmtInt(p.gate_pass) + ' / ' + fmtInt(p.gate_fail) + ' / ' + fmtInt(p.gate_unknown) + '</dd></div>' +
+      '<div><dt>退出</dt><dd>' + fmtInt(p.exits) + '</dd></div>' +
+      '<div><dt>人工复核</dt><dd>' + fmtInt(p.agent_review) + '</dd></div>' +
+      '</dl>' +
+      '<p class="note-line">当日新增入池：' + p.net_new.map(function (c) { return esc(c); }).join('、') + '</p></div>' +
+      '<div class="card"><p class="card-en">ELIGIBLE · 入池名单</p><h3>' + fmtInt(p.eligible.length) + ' 只</h3>' +
+      '<table class="data"><thead><tr><th>代码</th><th>名称</th><th>路径</th><th>状态</th></tr></thead><tbody>' +
+      p.eligible.map(function (e) {
+        var nameCell = (e.name === null || e.name === undefined)
+          ? '名称待核对' + (e.name_note ? '<br><span style="color:#7d8ea3;font-size:13px;">' + esc(e.name_note) + '</span>' : '')
+          : esc(e.name);
+        return '<tr><td>' + esc(e.code) + '</td><td>' + nameCell + '</td><td>' + esc(e.route) + '</td><td>' + esc(e.status) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      (p.eligible.some(function (e) { return e.note; })
+        ? '<p class="note-line">' + p.eligible.filter(function (e) { return e.note; }).map(function (e) { return esc(e.code) + '：' + esc(e.note); }).join('<br>') + '</p>' : '') +
+      '</div></div>';
+
+    // W2S + fade
+    html += '<div class="section-head"><h2>弱转强与衰减</h2></div><div class="grid two">' +
+      '<div class="card"><p class="card-en">W2S · 弱转强</p><h3>' + esc(d.w2s.readiness) + '</h3>' +
+      '<dl class="kv"><div><dt>候选数</dt><dd>' + fmtInt(d.w2s.candidates) + '</dd></div>' +
+      '<div><dt>结果</dt><dd>' + esc(d.w2s.result) + '</dd></div></dl></div>' +
+      '<div class="card"><p class="card-en">FADE · 衰减提案</p><h3>' + (d.fade_proposal ? '有' : '无') + '</h3>' +
+      '<p>衰减提案：' + (d.fade_proposal ? 'true' : 'false') + '</p></div></div>';
+
+    // Gaps + notes
+    html += '<div class="section-head"><h2>缺口与备注</h2></div><div class="grid two">' +
+      '<div class="card"><p class="card-en">GAPS · 未到位项</p><h3>缺口 ' + fmtInt(d.gaps.length) + ' 项</h3><ul class="plain">' +
+      d.gaps.map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card"><p class="card-en">NOTES · 备注</p><h3>备注 ' + fmtInt(d.notes.length) + ' 条</h3><ul class="plain">' +
+      d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div></div>';
+
+    app.innerHTML = html;
+  }
+
+  function load() {
+    var params = new URLSearchParams(window.location.search);
+    var requested = params.get('date');
+    fetch('../data/mainline/index.json').then(function (r) {
+      if (!r.ok) throw new Error('index.json 读取失败（' + r.status + '）');
+      return r.json();
+    }).then(function (idx) {
+      var date = (requested && idx.dates.indexOf(requested) !== -1) ? requested : idx.latest;
+      renderHistory(idx, date);
+      return fetch('../data/mainline/mainline-' + date + '.json').then(function (r) {
+        if (!r.ok) throw new Error('快照读取失败（' + r.status + '）');
+        return r.json();
+      }).then(function (data) {
+        return fetch('../data/mainline/corrections-' + date + '.json').then(function (r) {
+          if (!r.ok) return null;
+          return r.json();
+        }).catch(function () { return null; }).then(function (corr) {
+          var corrected = new Set();
+          if (corr && corr.edits) {
+            corr.edits.forEach(function (e) {
+              if (e && e.field && setPath(data, e.field, e.new)) corrected.add(e.field);
+            });
+          }
+          render(data, corr, corrected);
+        });
+      });
+    }).catch(function (err) {
+      pageDate.textContent = '数据加载失败';
+      app.innerHTML = '<p class="error">数据加载失败：' + esc(err.message) + '</p>';
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

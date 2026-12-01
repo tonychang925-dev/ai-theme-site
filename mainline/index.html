@@ -40,7 +40,13 @@ ul.plain li { margin: 8px 0; }
 .section-head { margin-top: 56px; }
 .section-head h2 { text-align: left; font-size: 28px; }
 .error { color: #f59e0b; }
-@media (max-width: 720px) { .kv { grid-template-columns: 1fr; } .page-head h1 { font-size: 30px; } }
+.ml-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.ml-tab { appearance: none; cursor: pointer; font: inherit; font-size: 16px; font-weight: 700; color: #aebccb; background: #101c17; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 10px 22px; white-space: nowrap; }
+.ml-tab:hover { border-color: #01e0af; color: #01e0af; }
+.ml-tab.active { color: #052018; background: #01e0af; border-color: #01e0af; }
+.ml-tab:focus-visible { outline: 2px solid #01e0af; outline-offset: 2px; }
+.ml-panel.hidden { display: none; }
+@media (max-width: 720px) { .kv { grid-template-columns: 1fr; } .page-head h1 { font-size: 30px; } .ml-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; } .ml-tab { flex: none; } }
 </style>
 </head>
 <body>
@@ -211,6 +217,7 @@ ul.plain li { margin: 8px 0; }
     if (ml.news !== null && ml.news !== undefined) {
       html += '<p class="note-line"><strong>新闻：</strong></p>' + renderNewsList(ml.news);
     }
+    html += '<p class="note-line"><strong>K 线分析：</strong>暂无数据（每条主线的 20 日 K 线与支撑阻力分析尚未生产，待数据就绪后补充）。</p>';
     html += '</div>';
     return html;
   }
@@ -292,9 +299,15 @@ ul.plain li { margin: 8px 0; }
       '<div><dt>1 板</dt><dd>' + fmtInt(l.boards_1) + '</dd></div>' +
       '</dl></div></div>';
 
-    // Mainlines
-    html += '<div class="section-head"><h2>主线</h2></div><div class="grid" style="margin-top:24px;">' +
-      d.mainlines.map(function (ml, i) { return renderMainline(ml, i, corrected); }).join('') + '</div>';
+    // Mainlines — one tab per mainline; only the active tab's card is shown.
+    var tabBar = '<div class="ml-tabs" role="tablist" aria-label="主线">' +
+      d.mainlines.map(function (ml, i) {
+        return '<button type="button" class="ml-tab' + (i === 0 ? ' active' : '') + '" data-ml-tab="' + i + '" role="tab" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' + esc(ml.name) + '</button>';
+      }).join('') + '</div>';
+    var panels = d.mainlines.map(function (ml, i) {
+      return '<div class="ml-panel' + (i === 0 ? '' : ' hidden') + '" data-ml-panel="' + i + '" role="tabpanel">' + renderMainline(ml, i, corrected) + '</div>';
+    }).join('');
+    html += '<div class="section-head"><h2>主线</h2></div>' + tabBar + '<div style="margin-top:24px;">' + panels + '</div>';
 
     // Top-level news (items not attributable to a single mainline)
     if (d.news) {
@@ -357,6 +370,23 @@ ul.plain li { margin: 8px 0; }
       d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div></div>';
 
     app.innerHTML = html;
+
+    // Mainline tabs: click switches the visible mainline card.
+    var tabBtns = app.querySelectorAll('[data-ml-tab]');
+    var tabPanels = app.querySelectorAll('[data-ml-panel]');
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = btn.getAttribute('data-ml-tab');
+        tabBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        tabPanels.forEach(function (p) {
+          p.classList.toggle('hidden', p.getAttribute('data-ml-panel') !== idx);
+        });
+      });
+    });
   }
 
   function load() {

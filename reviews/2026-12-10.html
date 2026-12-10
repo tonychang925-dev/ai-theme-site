@@ -238,7 +238,7 @@
         <h1>盘后复盘</h1>
         <p class="date-tag"><span class="pill">2026年12月10日 · 周四</span>强修复延续 · EXT +18</p>
         <p class="lede">普涨日——上涨比 <b class="hot">0.8371</b>，中位涨幅 <b class="hot">+1.2775%</b>，跌超 5% 仅 <b class="hot">25 只</b>；涨停 <b class="hot">59 只</b>（梯队口径）、连板 <b class="hot">13 只</b>、最高 <b class="hot">4 板</b>、炸板 30 只。</p>
-        <div class="alert"><b>数据说明</b> — 今晚资金、指数日线、龙虎榜源表三腿当日未采集，相关栏目如实标 GAP / MISSING / NOT_READY，未回退别日、未补零；龙虎榜席位明细包正常。主线裁决格全空待 Tony，分析按 Julia 交付呈现；弱转强 PASS 0，今晚无 D1 候选。</div>
+        <div class="alert"><b>数据说明</b> — 本版为 v2 数据补全修订版，supersede v1：资金（5,192 行）、指数日线（7 行）、龙虎榜源表（75 行）三腿已落库回填，序8 总评 READY。主线裁决格全空待 Tony；弱转强 PASS 0，今晚无 D1 候选。</div>
         <div class="kpis">
           <div class="kpi"><div class="lab">EXT</div><div class="val">+18 / +18</div><div class="sub">双口径一致</div></div>
           <div class="kpi"><div class="lab">涨停家数</div><div class="val">59 只</div><div class="sub">炸板 30 · 最高 4 板</div></div>
@@ -262,14 +262,14 @@
       </nav>
 
       <section id="concl">
-        <div class="sec-head"><span class="no">结论</span><h2>结论先行</h2><span class="note">数据基础为 Julia 2026-12-10 v1 交付</span></div>
+        <div class="sec-head"><span class="no">结论</span><h2>结论先行</h2><span class="note">v2 数据补全修订版 · supersede v1 · 三腿已回填</span></div>
         <ol class="concl">
-          <li><b>强修复延续：</b>EXT +18 / +18（双口径），上涨比 0.8371、中位 <b class="hot">+1.2775%</b>、跌超 5% 仅 25 只；涨停 59 只（梯队口径；广度口径 60 只、二连板路径口径 62 只，三数并列如实）、连板 13 只、最高 4 板、炸板 30 只。</li>
-          <li><b>资金腿今晚缺席：</b>当日资金表 0 行，各题材资金全 GAP / UNKNOWN，今晚所有主线判定不带资金证据，执行质量四线全 UNKNOWN。</li>
-          <li><b>梯队面：</b>机器人当日涨停 9 只居首，人工智能硬件 4、存储芯片 4、国产算力 1、半导体 0；二连板提名集中在机器人与存储芯片（快克智能、诚邦股份、百傲化学）。</li>
+          <li><b>强修复延续：</b>EXT +18 / +18（双口径），上涨比 0.8371、中位 <b class="hot">+1.2775%</b>、跌超 5% 仅 25 只；涨停 59 只（梯队口径；广度口径 60 只、二连板路径口径 62 只，三数并列如实）、连板 13 只、最高 4 板、炸板 30 只。七指全涨。</li>
+          <li><b>资金面补齐（Tushare 大单资金净额）：</b>半导体 <b class="hot">+65.10 亿</b>、存储芯片 +41.36 亿、国产算力（含华为昇腾）合并视图 +39.90 亿、算力 9 节点去重并集 +34.27 亿、AI硬件 +21.03 亿、国内机器人 +13.72 亿、人形机器人根 +5.85 亿、国产算力单根 +7.45 亿；量子技术 −11.94 亿为例外。各根成员重叠，跨根不可加总。</li>
+          <li><b>梯队面：</b>机器人当日涨停 9 只居首，人工智能硬件 4、存储芯片 4、国产算力 1、半导体 0。半导体资金最强但梯队为 0，两面分化。</li>
           <li><b>强势股池：</b>二连板新入池 6 只，强势 ELIGIBLE 4 只全为再走强、净新 0，出池 11 只全为收盘跌破 MA10，在池 83 只。半导体受评 149、ELIGIBLE 0。</li>
           <li><b>弱转强：</b>三道关 v1.2.3 机械层 PASS 0 只（universe 在池 83 只），今晚无 D1 候选。</li>
-          <li><b>龙虎榜席位明细包正常：</b>榜单 75 行 / 61 股 / 席位 748 行；机构专用合计 +4.21 亿、北向合计 +5.55 亿。龙虎榜源表当日 0 行，序5 记 NOT_READY，与明细包并存。</li>
+          <li><b>龙虎榜：</b>席位明细包 OK（机构专用合计 +4.21 亿、北向合计 +5.55 亿）；序5 源表 75 行 / 61 股，过滤保留 71 行 / 59 股。</li>
         </ol>
       </section>
 
@@ -286,13 +286,35 @@
       </section>
 
       <section id="kline">
-        <div class="sec-head"><span class="no">K线</span><h2>指数K线 · 量学</h2><span class="note">指数日线当日未入库 · MISSING</span></div>
-        <p><b>MISSING：</b>指数日线当日 0 行，七指数 T 日收盘与均线无原料，今晚不呈现指数 K 线与收盘数，不引用昨日值冒充。待指数日线入库后补算。</p>
+        <div class="sec-head"><span class="no">K线</span><h2>指数K线 · 量学</h2><span class="note">七指全涨 · 黄金柱均成立 · 收盘机械现算</span></div>
+        <table class="tbl"><thead><tr><th>指数</th><th>收盘</th><th>涨跌</th><th>MA5</th><th>MA10</th><th>MA20</th><th>20日区间 高/低</th><th>黄金线候选</th><th>黄金柱</th></tr></thead><tbody>
+            <tr><td>上证 000001</td><td class="num">3652.708</td><td class="num">+0.49%</td><td class="num">3629.337</td><td class="num">3641.266</td><td class="num">3598.704</td><td class="num">3685.622 / 3455.036</td><td class="num">3592.509</td><td>成立</td></tr>
+            <tr><td>沪深300 000300</td><td class="num">4016.948</td><td class="num">+0.53%</td><td class="num">4005.308</td><td class="num">4042.221</td><td class="num">4001.942</td><td class="num">4119.384 / 3877.824</td><td class="num">4026.766</td><td>成立</td></tr>
+            <tr><td>科创50 000688</td><td class="num">1387.136</td><td class="num">+0.44%</td><td class="num">1364.750</td><td class="num">1374.463</td><td class="num">1302.157</td><td class="num">1475.045 / 1156.565</td><td class="num">1332.430</td><td>成立</td></tr>
+            <tr><td>中证500 000905</td><td class="num">6561.452</td><td class="num">+1.04%</td><td class="num">6469.796</td><td class="num">6489.885</td><td class="num">6323.998</td><td class="num">6689.936 / 5804.186</td><td class="num">6296.057</td><td>成立</td></tr>
+            <tr><td>中证1000 000852</td><td class="num">6188.096</td><td class="num">+1.18%</td><td class="num">6105.865</td><td class="num">6157.016</td><td class="num">6025.476</td><td class="num">6581.347 / 5455.617</td><td class="num">5982.970</td><td>成立</td></tr>
+            <tr><td>深证成指 399001</td><td class="num">10795.100</td><td class="num">+1.20%</td><td class="num">10706.205</td><td class="num">10859.788</td><td class="num">10672.167</td><td class="num">11253.314 / 9979.057</td><td class="num">10708.005</td><td>成立</td></tr>
+            <tr><td>创业板指 399006</td><td class="num">2339.309</td><td class="num">+1.52%</td><td class="num">2326.921</td><td class="num">2403.865</td><td class="num">2341.333</td><td class="num">2556.158 / 2155.010</td><td class="num">2392.074</td><td>成立</td></tr>
+        </tbody></table>
+        <p>上证、科创50、中证500、中证1000 收盘均在 MA5/MA10/MA20 三线之上；深证成指站回 MA5/MA20 与黄金线候选之上、仍在 MA10 之下。沪深300 仍低于黄金线候选 4026.766，创业板指仅站上 MA5、仍低于黄金线候选 2392.074——只记警示、不下破位结论。结构为普涨修复、权重与创业板相对滞后。</p>
       </section>
 
       <section id="funds">
-        <div class="sec-head"><span class="no">02</span><h2>题材资金</h2><span class="note">Tushare 大单资金净额 · 当日未采集 · 全表 GAP</span></div>
-        <p><b>全表 UNKNOWN / GAP：</b>当日资金表 0 行，国产算力、人工智能硬件、机器人、存储芯片、半导体、量子技术及算力 9 节点去重并集（251 只）均无 T 日资金数。不手算、不以昨日快照冒充。跨根成员互相重叠、跨根不可加总（今晚无数字，此注记备查）。</p>
+        <div class="sec-head"><span class="no">02</span><h2>题材资金</h2><span class="note">Tushare 大单资金净额 · 命中率均为 100% · 跨根不可加总</span></div>
+        <table class="tbl"><thead><tr><th>对象</th><th>成员 命中/总数</th><th>资金（亿元）</th></tr></thead><tbody>
+            <tr><td>国产算力单根</td><td class="num">39/39</td><td class="num">+7.45</td></tr>
+            <tr><td>华为昇腾单根</td><td class="num">134/134</td><td class="num">+34.03</td></tr>
+            <tr><td>国产算力（含华为昇腾）合并视图</td><td class="num">157/157</td><td class="num">+39.90</td></tr>
+            <tr><td>AI硬件</td><td class="num">148/148</td><td class="num">+21.03</td></tr>
+            <tr><td>人形机器人根</td><td class="num">121/121</td><td class="num">+5.85</td></tr>
+            <tr><td>国内机器人</td><td class="num">217/217</td><td class="num">+13.72</td></tr>
+            <tr><td>存储芯片</td><td class="num">77/77</td><td class="num">+41.36</td></tr>
+            <tr><td>半导体</td><td class="num">149/149</td><td class="num">+65.10</td></tr>
+            <tr><td>量子技术</td><td class="num">45/45</td><td class="num">−11.94</td></tr>
+            <tr><td>光伏</td><td class="num">136/136</td><td class="num">+3.16</td></tr>
+            <tr><td>算力 9 节点去重并集</td><td class="num">251/251</td><td class="num">+34.27</td></tr>
+        </tbody></table>
+        <p class="small">口径：Tushare 大单资金净额。各根成员互相重叠，数字各自成立、跨根不可加总。U03 capital 四线 COMPLETE（覆盖均 1.0000）：国产算力 +7.45 亿、人工智能硬件 +21.03 亿、机器人 +28.16 亿（Scope 467 只，与人形机器人根 121 只口径不同、不可混用）、存储芯片 +41.36 亿。表 A 原生机器人 / 半导体·存储 / 传媒娱乐三行 MISSING 如实登记，根级数按同口径机械求和并经逐元交叉验证。</p>
       </section>
 
       <section id="strong">
@@ -330,7 +352,7 @@
       <section id="dragon">
         <div class="sec-head"><span class="no">06</span><h2>异动与龙虎榜</h2><span class="note">异动命中 23 只 · 龙虎榜席位明细包正常</span></div>
         <p><b>异动命中 23 只</b>（倍量 22 / 放量 1 / 高换手 8 / 极高换手 9 / 尾盘代理 9 / 尾盘实测确认 5 / 涨停 2，各分项为重叠旗标、不可加总）；下降通道过滤剔 30、公告过滤剔 11。在池命中 9 只，交付点名：慧博云通 301316、卡莱特 301391、证通电子 002197、拓维信息 002261、天源迪科 300047（其余 4 只交付未逐一点名，如实标注）。资金腿未接入本脚本，综合分只作排序参考；竞价抢筹腿 NOT_AVAILABLE。</p>
-        <p><b>龙虎榜席位明细：</b>明细包 OK，榜单 75 行 / 61 股 / 席位 748 行。机构专用席位 83 行，合计净 <b class="hot">+4.21 亿</b>；北向（深股通 + 沪股通）合计 <b class="hot">+5.55 亿</b>。龙虎榜源表当日 0 行，序5 记 NOT_READY，与明细包并存，口径以明细包为准。</p>
+        <p><b>龙虎榜席位明细：</b>明细包 OK，榜单 75 行 / 61 股 / 席位 748 行。机构专用席位 83 行，合计净 <b class="hot">+4.21 亿</b>；北向（深股通 + 沪股通）合计 <b class="hot">+5.55 亿</b>。序5 源表 75 行 / 61 股，过滤保留 71 行 / 59 股，与明细包并存登记，席位明细口径以明细包为准。</p>
       </section>
 
       <section id="news">
@@ -339,21 +361,21 @@
       </section>
 
       <section id="mainline">
-        <div class="sec-head"><span class="no">08</span><h2>主线与候选</h2><span class="note">裁决格全空待 Tony · 资金证据缺席，分析强度打折</span></div>
+        <div class="sec-head"><span class="no">08</span><h2>主线与候选</h2><span class="note">裁决格全空待 Tony · 资金证据已补齐</span></div>
         <table class="tbl"><thead><tr><th>题材线</th><th>状态（分析）</th><th>证据与判定</th><th>裁决</th></tr></thead><tbody>
-            <tr><td>国产算力</td><td><b>继续观察</b></td><td>当日涨停仅 1 只，梯队面明显弱于机器人；事件序列未见新催化登记；资金 UNKNOWN。持续成立待资金与梯队双面复核。龙头拓维信息 002261、龙二常山北明 000158。</td><td></td></tr>
-            <tr><td>人工智能硬件</td><td><b>继续观察</b></td><td>当日涨停 4 只，无二连板提名；资金 UNKNOWN。证据不足以支持转强。龙头证通电子 002197。</td><td></td></tr>
-            <tr><td>机器人</td><td><b>非主线 · 无龙头（Tony 裁定）</b></td><td>当日涨停 9 只居首、二连板提名快克智能（首封 09:32:39），梯队与归因两面今晚最厚；资金 UNKNOWN。梯队面转强、持续性继续观察，接力是否成立待资金面补齐后复核。</td><td></td></tr>
-            <tr><td>存储芯片</td><td><b>继续观察</b></td><td>当日涨停 4 只，二连板提名三只（快克智能、诚邦股份 3 板、百傲化学 3 板）为今晚梯队最完整的一线；资金 UNKNOWN。梯队证据支持继续重点观察。</td><td></td></tr>
-            <tr><td>半导体</td><td><b>已裁主线 · 持续性跟踪</b></td><td>当日涨停 0 只，强势受评 149 / ELIGIBLE 0。梯队与强势两面皆无表现，持续性承压、继续跟踪。</td><td></td></tr>
-            <tr><td>量子技术</td><td><b>已裁主线跟踪 · 继续观察</b></td><td>资金 UNKNOWN，今晚交付未给独立梯队数。持续性证据还薄，待资金面补齐复核。</td><td></td></tr>
+            <tr><td>国产算力</td><td><b>继续观察</b></td><td>当日涨停仅 1 只，梯队薄；资金单根 +7.45 亿、华为昇腾 +34.03 亿、合并视图 +39.90 亿，资金主要落在昇腾一侧、梯队未跟上。龙头拓维信息 002261、龙二常山北明 000158。</td><td></td></tr>
+            <tr><td>人工智能硬件</td><td><b>继续观察</b></td><td>当日涨停 4 只，无二连板提名；资金 +21.03 亿，昨日大额流出后转正。资金修复、梯队未确认。龙头证通电子 002197。</td><td></td></tr>
+            <tr><td>机器人</td><td><b>非主线 · 无龙头（Tony 裁定）</b></td><td>当日涨停 9 只居首、二连板提名快克智能（首封 09:32:39）；人形机器人根资金 +5.85 亿、U03 Scope 467 只 +28.16 亿，两口径同为净流入。梯队与资金同向转强，持续性继续观察。</td><td></td></tr>
+            <tr><td>存储芯片</td><td><b>继续观察</b></td><td>当日涨停 4 只，二连板提名三只（快克智能、诚邦股份 3 板、百傲化学 3 板）；资金 +41.36 亿为四线 U03 口径最强。梯队与资金两面同向，继续重点观察。</td><td></td></tr>
+            <tr><td>半导体</td><td><b>已裁主线 · 持续性跟踪</b></td><td>当日涨停 0 只，强势受评 149 / ELIGIBLE 0；资金 +65.10 亿为各根最强。资金强、梯队与强势两面皆无表现，两面分化，不以资金一面下结论。</td><td></td></tr>
+            <tr><td>量子技术</td><td><b>已裁主线跟踪 · 继续观察</b></td><td>资金 −11.94 亿；今晚交付未给独立梯队数。持续性证据还薄，继续观察。</td><td></td></tr>
         </tbody></table>
-        <p><b>执行质量：</b>四线全 UNKNOWN（未知类别为 leaders 与资金事实）。退潮研究提案不提出。候选集其余根证据不能支持（重新）成为主线，继续观察。</p>
+        <p><b>执行质量：</b>U04 四线 UNKNOWN，未知类别只剩 leaders（机器人另加 events），资金类别已消。退潮研究提案不提出。候选集其余根证据不能支持（重新）成为主线，继续观察。CH1 U05 仍未执行，如实登记。</p>
       </section>
 
       <footer>
         <p>本页为 2026 年 12 月 10 日收盘数据的静态复盘快照。</p>
-        <p class="sha">成稿 Mira，数据基础 Julia v1（SHA-256 4dfeecc0…，#15 评论 7583330570）；执行清单 rerun-2026-12-10-manifest.md（SHA-256 cbd15d2d…）。资金、指数日线、龙虎榜源表三腿当日未采集，GAP / MISSING / NOT_READY 如实登记。</p>
+        <p class="sha">成稿 Mira，数据基础 Julia v2（SHA-256 2da18c6d…，#15 评论 7584702307，supersede v1）；修订清单 rerun-2026-12-10-manifest-v2.md（SHA-256 935051b7…）。三腿已回填，裁决格全空待 Tony。</p>
         <div class="disc">不构成投资建议，龙头确立与题材定级以 Owner 判断为准。</div>
       </footer>
 

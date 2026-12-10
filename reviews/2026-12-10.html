@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>盘后复盘 2026-12-10</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+      :root{
+        --bg:#f7f4ee; --surface:#fffdf8; --surface2:#f1ece1;
+        --ink:#1d1a15; --ink2:#5c564a; --line:#ddd4c2;
+        --up:#b3271e; --down:#1e7a4f; --gold:#9a6b1f; --brick:#8c2f1b;
+        --gold-bg:#faf3e0; --gold-line:#d9b96a;
+        --shadow:0 1px 3px rgba(29,26,21,.08),0 4px 14px rgba(29,26,21,.05);
+        color-scheme:light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171410; --surface:#221e18; --surface2:#2a251d;
+          --ink:#efe9db; --ink2:#b3aa97; --line:#453d2f;
+          --up:#e0685e; --down:#4cb183; --gold:#c99b45; --brick:#d98a76;
+          --gold-bg:#2c2517; --gold-line:#6d5622;
+          --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+          color-scheme:dark;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        font-size:15px; line-height:1.65;
+        -webkit-font-smoothing:antialiased;
+      }
+      .wrap{max-width:1060px; margin:0 auto; padding:0 20px 64px}
+      .serif{font-family:"Noto Serif SC","Songti SC",serif}
+      .up{color:var(--up)} .down{color:var(--down)}
+      b.hot{color:var(--up); font-weight:700}
+      .num{font-variant-numeric:tabular-nums}
+
+      /* ---------- header ---------- */
+      header{padding:44px 0 8px}
+      header h1{
+        font-family:"Noto Serif SC","Songti SC",serif; font-weight:900;
+        font-size:52px; line-height:1.15; margin:0 0 10px; letter-spacing:.02em;
+      }
+      .date-tag{color:var(--ink2); font-size:14px; margin:0 0 16px}
+      .date-tag .pill{
+        display:inline-block; border:1px solid var(--line); background:var(--surface);
+        border-radius:999px; padding:2px 12px; margin-right:8px; color:var(--ink);
+        font-size:13px;
+      }
+      .lede{font-size:16.5px; line-height:1.8; margin:0 0 18px; max-width:56em}
+      .alert{
+        border:1.5px solid var(--gold); background:var(--gold-bg);
+        border-radius:10px; padding:13px 18px; font-size:14.5px; margin:0 0 26px;
+      }
+      .alert b{color:var(--gold)}
+
+      /* ---------- KPI strip ---------- */
+      .kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:0 0 8px}
+      .kpi{
+        background:var(--surface); border:1px solid var(--line); border-radius:10px;
+        box-shadow:var(--shadow); padding:14px 16px 12px;
+      }
+      .kpi .lab{font-size:12px; color:var(--ink2); letter-spacing:.06em; margin-bottom:4px}
+      .kpi .val{font-family:"Noto Serif SC",serif; font-weight:700; font-size:24px; line-height:1.25}
+      .kpi .sub{font-size:12px; color:var(--ink2); margin-top:3px}
+
+      /* ---------- sticky nav ---------- */
+      nav.toc{
+        position:sticky; top:0; z-index:50; margin:18px -20px 0; padding:10px 20px;
+        background:color-mix(in srgb, var(--bg) 82%, transparent);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        border-bottom:1px solid var(--line);
+        display:flex; flex-wrap:wrap; gap:7px;
+      }
+      nav.toc a{
+        display:inline-flex; align-items:center; min-height:32px;
+        padding:4px 13px; border-radius:999px; border:1px solid var(--line);
+        background:var(--surface); color:var(--ink); text-decoration:none; font-size:13px;
+        transition:background .15s,color .15s;
+      }
+      nav.toc a:hover{border-color:var(--gold)}
+      nav.toc a.active{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+      /* ---------- sections ---------- */
+      section{margin-top:44px; scroll-margin-top:76px}
+      .sec-head{border-bottom:2px solid var(--ink); padding-bottom:8px; margin-bottom:18px}
+      .sec-head .no{
+        font-family:"Noto Serif SC",serif; color:var(--brick); font-weight:700;
+        font-size:15px; letter-spacing:.14em; margin-right:10px;
+      }
+      .sec-head h2{
+        display:inline; font-family:"Noto Serif SC","Songti SC",serif; font-weight:700;
+        font-size:23px; margin:0;
+      }
+      .sec-head .note{display:block; font-size:13px; color:var(--ink2); margin-top:5px}
+      section p{margin:0 0 12px}
+      .small{font-size:13px; color:var(--ink2)}
+
+      /* ---------- conclusion list ---------- */
+      ol.concl{list-style:none; counter-reset:cc; margin:0; padding:0}
+      ol.concl li{
+        counter-increment:cc; position:relative; padding:13px 16px 13px 52px; margin-bottom:10px;
+        background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow);
+      }
+      ol.concl li::before{
+        content:counter(cc); position:absolute; left:14px; top:12px;
+        font-family:"Noto Serif SC",serif; font-weight:900; font-size:19px; color:var(--brick);
+      }
+
+      /* ---------- tables ---------- */
+      .tbl{
+        width:100%; border-collapse:collapse; background:var(--surface);
+        border:1px solid var(--line); border-radius:10px; overflow:hidden;
+        box-shadow:var(--shadow); margin:0 0 14px;
+      }
+      .tbl th,.tbl td{padding:9px 13px; border-bottom:1px solid var(--line); vertical-align:top}
+      .tbl thead th{
+        background:var(--surface2); font-size:13px; font-weight:700; text-align:right;
+        white-space:nowrap;
+      }
+      .tbl thead th:first-child{text-align:left}
+      .tbl tbody td{text-align:right; font-variant-numeric:tabular-nums}
+      .tbl tbody td:first-child{text-align:left; font-variant-numeric:normal}
+      .tbl tbody tr:last-child td{border-bottom:none}
+      .tbl td.l,.tbl th.l{text-align:left}
+      .tbl .pos{color:var(--up); font-weight:600}
+      .tbl .neg{color:var(--down); font-weight:600}
+      .tbl .miss{color:var(--ink2)}
+
+      /* ---------- callouts & cards ---------- */
+      .callout{
+        border:1.5px solid var(--gold); background:var(--gold-bg); border-radius:10px;
+        padding:14px 18px; margin:16px 0;
+      }
+      .callout .ct{font-family:"Noto Serif SC",serif; font-weight:700; color:var(--gold); margin-bottom:4px}
+      .callout p{margin:0}
+      .score-card{
+        background:var(--ink); color:var(--bg); border-radius:12px; padding:22px 24px;
+        display:flex; flex-wrap:wrap; gap:18px 40px; align-items:center; margin-bottom:16px;
+      }
+      .score-card .big{
+        font-family:"Noto Serif SC",serif; font-weight:900; font-size:56px; line-height:1;
+      }
+      .score-card .lab{font-size:13px; opacity:.75; letter-spacing:.08em}
+      .score-card .desc{flex:1 1 320px; font-size:14px; line-height:1.7}
+      .score-card .desc b{color:var(--gold-line)}
+      .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 14px}
+      .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 14px}
+      .grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:0 0 14px}
+      .card{
+        background:var(--surface); border:1px solid var(--line); border-radius:10px;
+        box-shadow:var(--shadow); padding:14px 16px;
+      }
+      .card h3{font-family:"Noto Serif SC",serif; font-size:16.5px; margin:0 0 8px}
+      .card p{margin:0 0 6px} .card p:last-child{margin-bottom:0}
+      .card ul{margin:0; padding-left:18px} .card li{margin-bottom:3px}
+      .stat .lab{font-size:12px; color:var(--ink2); letter-spacing:.05em}
+      .stat .val{font-family:"Noto Serif SC",serif; font-weight:700; font-size:23px; line-height:1.3}
+      .stat .sub{font-size:12px; color:var(--ink2)}
+      .badge{
+        display:inline-block; padding:1px 10px; border-radius:999px; font-size:12.5px;
+        font-weight:700; white-space:nowrap;
+      }
+      .badge.warn{background:var(--gold-bg); color:var(--gold); border:1px solid var(--gold)}
+      .badge.watch{background:var(--surface2); color:var(--ink2); border:1px solid var(--line)}
+      figure{margin:16px 0}
+      figure img{
+        width:100%; height:auto; display:block; border:1px solid var(--line);
+        border-radius:10px; background:#fffdf8;
+      }
+      figcaption{font-size:13px; color:var(--ink2); line-height:1.7; margin-top:9px}
+      ol.watch{margin:0; padding-left:22px}
+      ol.watch li{margin-bottom:6px}
+      ol.gaps{margin:0; padding-left:22px}
+      ol.gaps li{margin-bottom:9px}
+      .subsec{font-family:"Noto Serif SC",serif; font-weight:700; font-size:18px; margin:22px 0 8px}
+      .subsec:first-of-type{margin-top:6px}
+
+      /* ---------- footer ---------- */
+      footer{
+        margin-top:52px; border-top:2px solid var(--ink); padding-top:18px;
+        font-size:13.5px; color:var(--ink2);
+      }
+      footer h2{font-family:"Noto Serif SC",serif; font-size:17px; color:var(--ink); margin:0 0 10px}
+      footer ul{margin:0 0 14px; padding-left:20px}
+      footer li{margin-bottom:5px}
+      footer .disc{
+        border:1.5px solid var(--gold); background:var(--gold-bg); color:var(--ink);
+        border-radius:10px; padding:12px 16px; font-size:14px; margin-top:14px;
+      }
+      footer .sha{word-break:break-all; font-size:12.5px}
+
+      /* ---------- mobile table reflow ---------- */
+      @media (max-width:820px){
+        .kpis{grid-template-columns:repeat(2,1fr)}
+        .kpis .kpi:last-child{grid-column:span 2}
+        .grid4{grid-template-columns:repeat(2,1fr)}
+        .grid3{grid-template-columns:1fr}
+        header h1{font-size:40px}
+      }
+      @media (max-width:640px){
+        .grid2{grid-template-columns:1fr}
+        .tbl{border:none; box-shadow:none; background:transparent; overflow:visible}
+        .tbl thead{display:none}
+        .tbl tbody tr{
+          display:block; background:var(--surface); border:1px solid var(--line);
+          border-radius:10px; box-shadow:var(--shadow); margin-bottom:10px; padding:8px 4px;
+        }
+        .tbl tbody td{
+          display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+          text-align:right; border-bottom:1px dashed var(--line); padding:7px 12px;
+        }
+        .tbl tbody tr td:last-child{border-bottom:none}
+        .tbl tbody td::before{
+          content:attr(data-label); font-size:12px; color:var(--ink2);
+          text-align:left; flex:0 0 auto; font-weight:500;
+        }
+        .tbl tbody td:first-child{font-weight:700}
+        .tbl tbody td.l{display:block; text-align:left; overflow-wrap:break-word}
+        .tbl tbody td.l::before{display:block; margin-bottom:2px}
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <h1>盘后复盘</h1>
+        <p class="date-tag"><span class="pill">2026年12月10日 · 周四</span>强修复延续 · EXT +18</p>
+        <p class="lede">普涨日——上涨比 <b class="hot">0.8371</b>，中位涨幅 <b class="hot">+1.2775%</b>，跌超 5% 仅 <b class="hot">25 只</b>；涨停 <b class="hot">59 只</b>（梯队口径）、连板 <b class="hot">13 只</b>、最高 <b class="hot">4 板</b>、炸板 30 只。</p>
+        <div class="alert"><b>数据说明</b> — 今晚资金、指数日线、龙虎榜源表三腿当日未采集，相关栏目如实标 GAP / MISSING / NOT_READY，未回退别日、未补零；龙虎榜席位明细包正常。主线裁决格全空待 Tony，分析按 Julia 交付呈现；弱转强 PASS 0，今晚无 D1 候选。</div>
+        <div class="kpis">
+          <div class="kpi"><div class="lab">EXT</div><div class="val">+18 / +18</div><div class="sub">双口径一致</div></div>
+          <div class="kpi"><div class="lab">涨停家数</div><div class="val">59 只</div><div class="sub">炸板 30 · 最高 4 板</div></div>
+          <div class="kpi"><div class="lab">大盘上涨比</div><div class="val">83.71%</div><div class="sub">中位 +1.2775%</div></div>
+          <div class="kpi"><div class="lab">连板 ≥2</div><div class="val">13 只</div><div class="sub">首板 46 只</div></div>
+          <div class="kpi"><div class="lab">强势股 ELIGIBLE</div><div class="val">4 只</div><div class="sub">受评 900 · 净新 0</div></div>
+        </div>
+      </header>
+
+      <nav class="toc" id="toc">
+        <a href="#concl">结论先行</a>
+        <a href="#ext">大盘情绪EXT</a>
+        <a href="#kline">指数K线·量学</a>
+        <a href="#funds">题材资金</a>
+        <a href="#strong">强势股</a>
+        <a href="#ladder">连板梯队</a>
+        <a href="#w2s">二连板入池与弱转强</a>
+        <a href="#dragon">异动与龙虎榜</a>
+        <a href="#news">热门题材新闻</a>
+        <a href="#mainline">主线与候选</a>
+      </nav>
+
+      <section id="concl">
+        <div class="sec-head"><span class="no">结论</span><h2>结论先行</h2><span class="note">数据基础为 Julia 2026-12-10 v1 交付</span></div>
+        <ol class="concl">
+          <li><b>强修复延续：</b>EXT +18 / +18（双口径），上涨比 0.8371、中位 <b class="hot">+1.2775%</b>、跌超 5% 仅 25 只；涨停 59 只（梯队口径；广度口径 60 只、二连板路径口径 62 只，三数并列如实）、连板 13 只、最高 4 板、炸板 30 只。</li>
+          <li><b>资金腿今晚缺席：</b>当日资金表 0 行，各题材资金全 GAP / UNKNOWN，今晚所有主线判定不带资金证据，执行质量四线全 UNKNOWN。</li>
+          <li><b>梯队面：</b>机器人当日涨停 9 只居首，人工智能硬件 4、存储芯片 4、国产算力 1、半导体 0；二连板提名集中在机器人与存储芯片（快克智能、诚邦股份、百傲化学）。</li>
+          <li><b>强势股池：</b>二连板新入池 6 只，强势 ELIGIBLE 4 只全为再走强、净新 0，出池 11 只全为收盘跌破 MA10，在池 83 只。半导体受评 149、ELIGIBLE 0。</li>
+          <li><b>弱转强：</b>三道关 v1.2.3 机械层 PASS 0 只（universe 在池 83 只），今晚无 D1 候选。</li>
+          <li><b>龙虎榜席位明细包正常：</b>榜单 75 行 / 61 股 / 席位 748 行；机构专用合计 +4.21 亿、北向合计 +5.55 亿。龙虎榜源表当日 0 行，序5 记 NOT_READY，与明细包并存。</li>
+        </ol>
+      </section>
+
+      <section id="ext">
+        <div class="sec-head"><span class="no">01</span><h2>大盘情绪（昊哥 V2 · EXT）</h2><span class="note">市场广度结果 · EXT 为外部参考分，不构成交易许可</span></div>
+        <p>EXT <b class="hot">+18 / +18</b>（双口径；M 量 +10、E 量 +8；昨首板红盘比 0.6579、昨连板红盘比 0.5333 记 −2）。</p>
+        <table class="tbl"><thead><tr><th>市场广度</th><th>数值</th></tr></thead><tbody>
+            <tr><td>上涨比</td><td class="num">0.8371</td></tr>
+            <tr><td>中位涨幅</td><td class="num">+1.2775%</td></tr>
+            <tr><td>跌超 5%</td><td class="num">25 只</td></tr>
+            <tr><td>涨停（广度口径 / 梯队口径 / 二连板路径口径）</td><td class="num">60 / 59 / 62 只</td></tr>
+        </tbody></table>
+        <p class="small">涨停三口径相差 1–3 只，并列如实，未强行统一。</p>
+      </section>
+
+      <section id="kline">
+        <div class="sec-head"><span class="no">K线</span><h2>指数K线 · 量学</h2><span class="note">指数日线当日未入库 · MISSING</span></div>
+        <p><b>MISSING：</b>指数日线当日 0 行，七指数 T 日收盘与均线无原料，今晚不呈现指数 K 线与收盘数，不引用昨日值冒充。待指数日线入库后补算。</p>
+      </section>
+
+      <section id="funds">
+        <div class="sec-head"><span class="no">02</span><h2>题材资金</h2><span class="note">Tushare 大单资金净额 · 当日未采集 · 全表 GAP</span></div>
+        <p><b>全表 UNKNOWN / GAP：</b>当日资金表 0 行，国产算力、人工智能硬件、机器人、存储芯片、半导体、量子技术及算力 9 节点去重并集（251 只）均无 T 日资金数。不手算、不以昨日快照冒充。跨根成员互相重叠、跨根不可加总（今晚无数字，此注记备查）。</p>
+      </section>
+
+      <section id="strong">
+        <div class="sec-head"><span class="no">03</span><h2>强势股池汇总</h2><span class="note">池子汇总 · 只列汇总数</span></div>
+        <div class="kpis">
+          <div class="kpi"><div class="lab">在池</div><div class="val">83 只</div><div class="sub">active 16 / weakening 67</div></div>
+          <div class="kpi"><div class="lab">今日新入池</div><div class="val">6 只</div><div class="sub">二连板路径 · 门拦 1 只</div></div>
+          <div class="kpi"><div class="lab">今日出池</div><div class="val">11 只</div><div class="sub">全收盘跌破 MA10</div></div>
+          <div class="kpi"><div class="lab">强势股 ELIGIBLE</div><div class="val">4 只</div><div class="sub">受评 900 · 净新 0</div></div>
+        </div>
+        <p><b>二连板入池：</b>触发 14 只 = 新入池 6 + 已在池 7 + 门拦 1。新入池 6 只（均 2 板）：峨眉山A 000888、东信和平 002017、西藏旅游 600749、设计总院 603357、华新精科 603370、宏柏新材 605366。已在池 7 只：西安饮食、二六三、银宝山新、会稽山、快克智能、诚邦股份、百傲化学。门拦 1 只：*ST启环 000826。</p>
+        <p><b>强势评估：</b>受评 900 只，过关 4 / 不过 896 / 无法判定 0，<b>ELIGIBLE 4、净新 0</b>，全部再走强：常山北明 000158、快克智能 603203、诚邦股份 603316、百傲化学 603360。半导体受评 149 / ELIGIBLE 0。证据分布：下降通道内 665 / 已确认出通道 97 / 破线待确认 138；趋势模板满足 14 / 不满足 875 / 未知 11。</p>
+        <p><b>出池 11 只，全部收盘跌破 MA10：</b>云鼎科技 000409、通化金马 000766、东华软件 002065、泰嘉股份 002843、旋极信息 300324、润和软件 300339、田中精机 300461、法本信息 300925、大位科技 600589、赛腾股份 603283、捷昌驱动 603583。其余出池路线与时钟到期均为 0。</p>
+        <p><b>在池 83</b>（88 + 6 − 11 = 83）。保活记录 94 行 = active 16 / weakening 67 / removed 11，回读一致。</p>
+      </section>
+
+      <section id="ladder">
+        <div class="sec-head"><span class="no">04</span><h2>连板梯队</h2><span class="note">涨停 59 只（梯队口径）</span></div>
+        <table class="tbl"><thead><tr><th>梯队</th><th>数值</th></tr></thead><tbody>
+            <tr><td>涨停</td><td class="num">59 只</td></tr>
+            <tr><td>炸板</td><td class="num">30 只</td></tr>
+            <tr><td>连板 ≥2</td><td class="num">13 只</td></tr>
+            <tr><td>首板</td><td class="num">46 只</td></tr>
+            <tr><td>最高连板</td><td class="num">4 板</td></tr>
+        </tbody></table>
+        <p>各线当日涨停：机器人 9、人工智能硬件 4、存储芯片 4、国产算力 1、华为昇腾 1、半导体 0。二连板提名：机器人快克智能 603203（2 板、首封 09:32:39）；存储芯片快克智能 603203、诚邦股份 603316（3 板）、百傲化学 603360（3 板）。其余线无提名。</p>
+      </section>
+
+      <section id="w2s">
+        <div class="sec-head"><span class="no">05</span><h2>弱转强与 1进2 交叉</h2><span class="note">W2S 三道关 v1.2.3 · PASS 0</span></div>
+        <p><b>弱转强：</b>universe 在池 83 只，漏斗 REPAIRED 36 / NO_FALL 30 / FAIL_GATE2 7 / NO_EPISODE 10 / <b>PASS 0</b>，第一关全 UNJUDGED。今晚无 D1 候选。</p>
+        <p><b>1进2 与异动交叉：</b>异动 23 只 ∩ 首板 46 只 → 1 只：西域旅游 300859（CONFIRMED_OUT，换手 14.894%）。只交叉未定级，定级在 12-11 盘前；未经 Tony 确认不进竞价跟踪、不入 watchlist。</p>
+      </section>
+
+      <section id="dragon">
+        <div class="sec-head"><span class="no">06</span><h2>异动与龙虎榜</h2><span class="note">异动命中 23 只 · 龙虎榜席位明细包正常</span></div>
+        <p><b>异动命中 23 只</b>（倍量 22 / 放量 1 / 高换手 8 / 极高换手 9 / 尾盘代理 9 / 尾盘实测确认 5 / 涨停 2，各分项为重叠旗标、不可加总）；下降通道过滤剔 30、公告过滤剔 11。在池命中 9 只，交付点名：慧博云通 301316、卡莱特 301391、证通电子 002197、拓维信息 002261、天源迪科 300047（其余 4 只交付未逐一点名，如实标注）。资金腿未接入本脚本，综合分只作排序参考；竞价抢筹腿 NOT_AVAILABLE。</p>
+        <p><b>龙虎榜席位明细：</b>明细包 OK，榜单 75 行 / 61 股 / 席位 748 行。机构专用席位 83 行，合计净 <b class="hot">+4.21 亿</b>；北向（深股通 + 沪股通）合计 <b class="hot">+5.55 亿</b>。龙虎榜源表当日 0 行，序5 记 NOT_READY，与明细包并存，口径以明细包为准。</p>
+      </section>
+
+      <section id="news">
+        <div class="sec-head"><span class="no">07</span><h2>题材归因</h2><span class="note">韭研批次 14 组 / 78 成员</span></div>
+        <p><b>韭研归因：</b>批次 committed，14 组 / 78 个成员，18:25:21 入库（迟到约 10 分钟）。事件已归类 115 / 未归类 156。涨停归因：落位 19 / 仅成员归属 1 / 别名未映射 39 / 根归属含糊 1（合计 60，广度口径）。</p>
+      </section>
+
+      <section id="mainline">
+        <div class="sec-head"><span class="no">08</span><h2>主线与候选</h2><span class="note">裁决格全空待 Tony · 资金证据缺席，分析强度打折</span></div>
+        <table class="tbl"><thead><tr><th>题材线</th><th>状态（分析）</th><th>证据与判定</th><th>裁决</th></tr></thead><tbody>
+            <tr><td>国产算力</td><td><b>继续观察</b></td><td>当日涨停仅 1 只，梯队面明显弱于机器人；事件序列未见新催化登记；资金 UNKNOWN。持续成立待资金与梯队双面复核。龙头拓维信息 002261、龙二常山北明 000158。</td><td></td></tr>
+            <tr><td>人工智能硬件</td><td><b>继续观察</b></td><td>当日涨停 4 只，无二连板提名；资金 UNKNOWN。证据不足以支持转强。龙头证通电子 002197。</td><td></td></tr>
+            <tr><td>机器人</td><td><b>非主线 · 无龙头（Tony 裁定）</b></td><td>当日涨停 9 只居首、二连板提名快克智能（首封 09:32:39），梯队与归因两面今晚最厚；资金 UNKNOWN。梯队面转强、持续性继续观察，接力是否成立待资金面补齐后复核。</td><td></td></tr>
+            <tr><td>存储芯片</td><td><b>继续观察</b></td><td>当日涨停 4 只，二连板提名三只（快克智能、诚邦股份 3 板、百傲化学 3 板）为今晚梯队最完整的一线；资金 UNKNOWN。梯队证据支持继续重点观察。</td><td></td></tr>
+            <tr><td>半导体</td><td><b>已裁主线 · 持续性跟踪</b></td><td>当日涨停 0 只，强势受评 149 / ELIGIBLE 0。梯队与强势两面皆无表现，持续性承压、继续跟踪。</td><td></td></tr>
+            <tr><td>量子技术</td><td><b>已裁主线跟踪 · 继续观察</b></td><td>资金 UNKNOWN，今晚交付未给独立梯队数。持续性证据还薄，待资金面补齐复核。</td><td></td></tr>
+        </tbody></table>
+        <p><b>执行质量：</b>四线全 UNKNOWN（未知类别为 leaders 与资金事实）。退潮研究提案不提出。候选集其余根证据不能支持（重新）成为主线，继续观察。</p>
+      </section>
+
+      <footer>
+        <p>本页为 2026 年 12 月 10 日收盘数据的静态复盘快照。</p>
+        <p class="sha">成稿 Mira，数据基础 Julia v1（SHA-256 4dfeecc0…，#15 评论 7583330570）；执行清单 rerun-2026-12-10-manifest.md（SHA-256 cbd15d2d…）。资金、指数日线、龙虎榜源表三腿当日未采集，GAP / MISSING / NOT_READY 如实登记。</p>
+        <div class="disc">不构成投资建议，龙头确立与题材定级以 Owner 判断为准。</div>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+        var map = {};
+        links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+        if (!('IntersectionObserver' in window)) return;
+        var obs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              links.forEach(function (a) { a.classList.remove('active'); });
+              var link = map[e.target.id];
+              if (link) link.classList.add('active');
+            }
+          });
+        }, { rootMargin: '-30% 0px -60% 0px' });
+        document.querySelectorAll('section[id]').forEach(function (s) { obs.observe(s); });
+      })();
+    </script>
+  </body>
+</html>
